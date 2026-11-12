@@ -1621,4 +1621,63 @@ class analytics extends external_api
             ),
         ]);
     }
+
+    // -------------------------------------------------------------------------
+    // Student & User Dashboard Preferences
+    // -------------------------------------------------------------------------
+
+    /**
+     * Parameters for saving student dashboard preferences.
+     */
+    public static function save_student_preferences_parameters() {
+        return new external_function_parameters([
+            'course_due_limit' => new external_value(
+                \PARAM_INT,
+                'Maximum number of due dates to display per course card (1-50, or 0 for all)',
+                \VALUE_DEFAULT,
+                5
+            ),
+        ]);
+    }
+
+    /**
+     * Save student dashboard preferences for the logged-in user.
+     *
+     * @param int $courseduelimit Maximum number of due dates per course card (0 = all, 1-50 = limit)
+     * @return array
+     */
+    public static function save_student_preferences($courseduelimit = 5) {
+        global $USER;
+
+        $params = self::validate_parameters(self::save_student_preferences_parameters(), [
+            'course_due_limit' => $courseduelimit,
+        ]);
+
+        $context = \context_system::instance();
+        self::validate_context($context);
+
+        $limit = (int)$params['course_due_limit'];
+        if ($limit < 0) {
+            $limit = 5;
+        } else if ($limit > 50) {
+            $limit = 50;
+        }
+
+        set_user_preference('local_smartdashboard_course_due_limit', $limit, $USER->id);
+
+        return [
+            'success' => true,
+            'course_due_limit' => $limit,
+        ];
+    }
+
+    /**
+     * Returns for saving student dashboard preferences.
+     */
+    public static function save_student_preferences_returns() {
+        return new external_single_structure([
+            'success' => new external_value(\PARAM_BOOL, 'Whether save was successful'),
+            'course_due_limit' => new external_value(\PARAM_INT, 'Saved due dates limit (0 = all)'),
+        ]);
+    }
 }

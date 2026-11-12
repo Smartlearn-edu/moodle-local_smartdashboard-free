@@ -337,3 +337,29 @@ $string['aicooldown'] = '분석 대기 시간 (분)';
 $string['aicooldowndesc'] = '핵심 데이터 절약을 위한 분석 요청 간의 최소 시간(분)입니다. 비활성화하려면 0으로 설정하세요.';
 $string['resetcolorsheading'] = '색상 초기화';
 $string['resetcolorsdesc'] = '모든 색상을 기본값으로 초기화하려면 각 색상 필드를 비우고 설정을 저장하세요. 플러그인이 자동으로 기본 색상 구성을 사용합니다.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = '성적 요약';
+$string['study_activity'] = '학습 활동';
+$string['past_7_days_actions'] = '지난 7일 (학습 활동)';
+$string['actions_count'] = '{$a}개 활동';
+$string['day_streak'] = '{$a}일 연속';
+$string['consecutive_days_active'] = '{$a}일 연속 활동';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = '강좌 성적';
+$string['student_no_grade_yet'] = '성적 없음';
+$string['student_progress_activities'] = '활동';
+$string['student_progress_sections'] = '섹션';
+$string['student_see_more_dates'] = '더 보기';
+$string['student_show_less_dates'] = '간략히 보기';
+$string['student_no_upcoming_deadlines'] = '예정된 마감일이 없습니다';
+$string['student_preferences_heading'] = '환경설정';
+$string['student_preferences_desc'] = '대시보드에서 강좌 및 예정된 마감일이 표시되는 방식을 사용자 지정합니다.';
+$string['pref_course_due_limit'] = '강좌 카드당 예정된 마감일 표시 수';
+$string['pref_course_due_limit_desc'] = '각 강좌 카드에 표시할 예정된 마감일 수(1–50)를 선택하거나 "모두 표시"를 선택하세요.';
+$string['pref_course_due_count_label'] = '표시할 날짜 수:';
+$string['pref_course_due_all'] = '예정된 모든 마감일 표시';
+$string['save_preferences'] = '환경설정 저장';
+$string['privacy:metadata:preference:course_due_limit'] = '강좌 카드당 표시할 예정된 마감일 수에 대한 사용자 기본 설정입니다.';

@@ -379,3 +379,29 @@ $string['aicooldowndesc'] = '分析请求之间的最短时间间隔（分钟）
 // Reset Information
 $string['resetcolorsheading'] = '重置颜色';
 $string['resetcolorsdesc'] = '若要将所有颜色重置为默认值，请清空每个颜色字段并保存设置。插件将自动采用默认配色方案。';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = '成绩摘要';
+$string['study_activity'] = '学习活动';
+$string['past_7_days_actions'] = '过去 7 天（学习活动）';
+$string['actions_count'] = '{$a} 次活动';
+$string['day_streak'] = '连续学习 {$a} 天';
+$string['consecutive_days_active'] = '连续活跃 {$a} 天';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = '课程成绩';
+$string['student_no_grade_yet'] = '暂无成绩';
+$string['student_progress_activities'] = '活动';
+$string['student_progress_sections'] = '章节';
+$string['student_see_more_dates'] = '查看更多';
+$string['student_show_less_dates'] = '收起';
+$string['student_no_upcoming_deadlines'] = '暂无即将到期的截止日期';
+$string['student_preferences_heading'] = '偏好设置';
+$string['student_preferences_desc'] = '自定义控制面板上课程与即将到期任务的显示方式。';
+$string['pref_course_due_limit'] = '每张课程卡片显示的截止日期数量';
+$string['pref_course_due_limit_desc'] = '选择每张课程卡片上直接显示的即将到期日期数量（1–50），或勾选“显示全部”。';
+$string['pref_course_due_count_label'] = '显示数量：';
+$string['pref_course_due_all'] = '显示所有即将到期的截止日期';
+$string['save_preferences'] = '保存偏好设置';
+$string['privacy:metadata:preference:course_due_limit'] = '用户偏好在每张课程卡片上显示的即将到期截止日期数量。';

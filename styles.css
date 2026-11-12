@@ -2258,3 +2258,142 @@ body.path-local-smartdashboard header#page-header {
         font-size: 0.65rem !important;
     }
 }
+
+/* --- Student Course Filter Pills & Standalone Sidebar Sections --- */
+.dashboard-container #studentCourseTabs {
+    flex-wrap: nowrap !important;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    background: rgba(125, 125, 125, 0.1);
+    font-size: 0.8rem;
+}
+
+.dashboard-container #studentCourseTabs::-webkit-scrollbar {
+    display: none;
+}
+
+.dashboard-container #studentCourseTabs .nav-item {
+    flex-shrink: 0;
+}
+
+.dashboard-container #studentCourseTabs .nav-link {
+    white-space: nowrap !important;
+}
+
+.dashboard-container #studentCourseTabs .nav-link.active {
+    color: #ffffff !important;
+}
+
+@media (max-width: 767.98px) {
+    .dashboard-container #studentCourseTabs {
+        font-size: 0.74rem !important;
+        width: 100%;
+        max-width: 100%;
+        justify-content: space-between;
+    }
+    .dashboard-container #studentCourseTabs .nav-item {
+        flex: 1 1 auto;
+        text-align: center;
+    }
+    .dashboard-container #studentCourseTabs .nav-link {
+        width: 100%;
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+        font-size: 0.74rem !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .dashboard-container #studentCourseTabs .nav-link i {
+        margin-right: 3px !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .dashboard-container #studentCourseTabs {
+        font-size: 0.68rem !important;
+    }
+    .dashboard-container #studentCourseTabs .nav-link {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+        font-size: 0.68rem !important;
+    }
+}
+
+.dashboard-container .student-deadline-timeline-line {
+    inset-inline-start: 6px;
+    top: 12px;
+    z-index: 1;
+}
+
+.dashboard-container .study-activity-heatmap {
+    max-width: 560px;
+}
+
+.dashboard-container .study-heatmap-cell {
+    width: 48px;
+    height: 48px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.dashboard-container .study-heatmap-cell:hover {
+    transform: scale(1.1);
+}
+
+/* --- Student Horizontal Course Cards (Image + Dual Progress + Due Dates + Grade) --- */
+.dashboard-container .sd-horizontal-course-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-container .sd-horizontal-course-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.dashboard-container .sd-course-thumb-col {
+    min-height: 165px;
+    max-height: 240px;
+    background-color: rgba(125, 125, 125, 0.08);
+}
+
+.dashboard-container .sd-course-thumb-img {
+    width: 100%;
+    height: 100%;
+    min-height: 165px;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.dashboard-container .sd-horizontal-course-card:hover .sd-course-thumb-img {
+    transform: scale(1.04);
+}
+
+.dashboard-container .sd-duedate-item {
+    background-color: rgba(125, 125, 125, 0.06);
+    transition: background-color 0.15s ease;
+}
+
+.dashboard-container .sd-duedate-item:hover {
+    background-color: rgba(125, 125, 125, 0.12);
+}
+
+.dashboard-container .sd-duedate-link:hover {
+    text-decoration: underline !important;
+}
+
+@media (max-width: 767.98px) {
+    .dashboard-container .sd-course-thumb-col,
+    .dashboard-container .sd-course-thumb-img {
+        height: 150px;
+        min-height: 150px;
+        max-height: 150px;
+    }
+}

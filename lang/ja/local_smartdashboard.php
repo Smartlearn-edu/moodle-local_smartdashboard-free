@@ -337,3 +337,29 @@ $string['aicooldown'] = '分析クールダウン (分)';
 $string['aicooldowndesc'] = '重要なデータ節約のための分析リクエスト間の最小時間 (分)。無効にするには0に設定します。';
 $string['resetcolorsheading'] = '色のリセット';
 $string['resetcolorsdesc'] = 'すべての色をデフォルト値にリセットするには、各カラーフィールドをクリアして設定を保存してください。プラグインは自動的にデフォルトのカラースキームを使用します。';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = '成績概要';
+$string['study_activity'] = '学習アクティビティ';
+$string['past_7_days_actions'] = '過去7日間（学習アクション）';
+$string['actions_count'] = '{$a} 件のアクション';
+$string['day_streak'] = '{$a}日連続';
+$string['consecutive_days_active'] = '{$a}日連続でアクティブ';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'コース評点';
+$string['student_no_grade_yet'] = '未評価';
+$string['student_progress_activities'] = '活動';
+$string['student_progress_sections'] = 'セクション';
+$string['student_see_more_dates'] = 'もっと見る';
+$string['student_show_less_dates'] = '閉じる';
+$string['student_no_upcoming_deadlines'] = '今後の期限はありません';
+$string['student_preferences_heading'] = '表示設定';
+$string['student_preferences_desc'] = 'ダッシュボードでのコースと今後の提出期限の表示方法をカスタマイズします。';
+$string['pref_course_due_limit'] = 'コースカードごとの期限表示件数';
+$string['pref_course_due_limit_desc'] = '各コースカードに表示する今後の提出期限の件数（1〜50）を選択するか、「すべて表示」を選択してください。';
+$string['pref_course_due_count_label'] = '表示件数:';
+$string['pref_course_due_all'] = '今後の期限をすべて表示';
+$string['save_preferences'] = '設定を保存';
+$string['privacy:metadata:preference:course_due_limit'] = 'コースカードごとに表示する今後の期限のユーザー設定件数。';

@@ -152,6 +152,78 @@ public function applicable_formats() {
 ```
 > **ملاحظة:** تأكد من **مسح جميع ذاكرات التخزين المؤقت (Purge all caches)** (*إدارة الموقع ← التطوير ← مسح ذاكرة التخزين المؤقت*) بعد حفظ الملف لرؤية الكتلة في قائمة "إضافة كتلة"!
 
+### 🎨 إصلاح / كود CSS احتياطي للتوافق مع قالب New Learning (`mb2nl`)
+
+عند استخدام قالب **New Learning (`mb2nl`)** مع تفعيل الترويسة الشفافة (`theader_transparent`)، قد يؤدي إخفاء `#page-header` وإعادة ضبط هوامش `.container-fluid` في لوحة المعلومات الذكية إلى ظهور شريط التنقل العلوي بنص أبيض على خلفية بيضاء. لإصلاح هذه المشكلة دون تعديل ملفات الإضافة، أضف كود CSS التالي في **إدارة الموقع ← المظهر ← القوالب ← New Learning (`mb2nl`) ← Custom CSS** ثم امسح ذاكرة التخزين المؤقت لمودل:
+
+```css
+/* Give mb2nl's transparent header-inner2 its dark navy backdrop & flow height on Smart Dashboard */
+body.path-local-smartdashboard.theader_transparent header#main-header,
+body.path-local-smartdashboard.theader_transparent .header-inner2 {
+    position: relative;
+    min-height: var(--headerh);
+    background-color: var(--mb2-pb-pheadergrad1, #001d62);
+    background-image: linear-gradient(155deg, var(--mb2-pb-pheadergrad1, #001d62) 3.6%, var(--mb2-pb-pheadergrad2, #001d62) 100.2%);
+}
+
+/* Restore #main-header .container-fluid padding & width overridden by local_smartdashboard */
+body.path-local-smartdashboard #main-header .container-fluid {
+    max-width: 1270px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+@media only screen and (min-width: 992px) {
+    body.path-local-smartdashboard #main-header .container-fluid {
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+}
+@media only screen and (min-width: 1300px) {
+    body.path-local-smartdashboard.headerfw #main-header .container-fluid {
+        max-width: 100%;
+    }
+}
+
+/* Optional: fix "Kopere Dashboard" link contrast against the dark navy navbar */
+body.path-local-smartdashboard #main-header ul.mb2mm li.nav-item > a.nav-link {
+    color: var(--mb2-pb-navcolor, #fff);
+}
+```
+
+### 🎨 إصلاح / كود CSS احتياطي للتوافق مع تبويبات تصفية المقررات (القوالب غير SmartLearn)
+
+عند استخدام قالب آخر غير **SmartLearn** (مثل Boost أو Classic أو Moove أو New Learning `mb2nl` أو أي قالب Bootstrap مخصص)، قد يؤدي تحديد تبويب **قريبة الانتهاء (Expiring Soon)** أو **منتهية الصلاحية (Expired Courses)** في قسم **مقرراتي (`#studentCourseTabs`)** إلى ظهور نص داكن فوق خلفية داكنة، كما قد يظهر تبويب **المقررات النشطة** بلون الروابط عند عدم تحديده. لإصلاح هذه المشكلة دون تعديل ملفات الإضافة، أضف كود CSS التالي في **إدارة الموقع ← المظهر ← القوالب ← *(القالب النشط)* ← الإعدادات المتقدمة ← Raw SCSS** (أو **Custom CSS**) ثم امسح ذاكرة التخزين المؤقت لمودل:
+
+```css
+/* Fix #studentCourseTabs pill contrast (inactive & active) on non-SmartLearn themes */
+.smartdashboard-light #studentCourseTabs .nav-link:not(.active) {
+    color: #1e293b !important;
+    background-color: transparent;
+}
+
+.smartdashboard-light #studentCourseTabs .nav-link:not(.active):hover {
+    color: #0f172a !important;
+    background-color: rgba(15, 23, 42, 0.06);
+}
+
+.smartdashboard-dark #studentCourseTabs .nav-link:not(.active) {
+    color: #e2e8f0 !important;
+    background-color: transparent;
+}
+
+.smartdashboard-dark #studentCourseTabs .nav-link:not(.active):hover {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dashboard-container #studentCourseTabs .nav-link.active {
+    background-color: var(--bs-nav-pills-link-active-bg, #3b82f6) !important;
+    color: var(--bs-nav-pills-link-active-color, #ffffff) !important;
+}
+```
+
 ---
 
 ## 📋 المتطلبات

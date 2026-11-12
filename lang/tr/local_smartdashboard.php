@@ -337,3 +337,29 @@ $string['aicooldown'] = 'Analiz Bekleme Süresi (Dakika)';
 $string['aicooldowndesc'] = 'Kritik veri tasarrufu için analiz istekleri arasındaki dakika cinsinden minimum süre. Devre dışı bırakmak için 0 yapın.';
 $string['resetcolorsheading'] = 'Renkleri Sıfırla';
 $string['resetcolorsdesc'] = 'Tüm renkleri varsayılan değerlerine sıfırlamak için her renk alanını temizleyin ve ayarları kaydedin. Eklenti otomatik olarak varsayılan renk şemasını kullanacaktır.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Not Özeti';
+$string['study_activity'] = 'Çalışma Etkinliği';
+$string['past_7_days_actions'] = 'Son 7 Gün (Öğrenme Etkinlikleri)';
+$string['actions_count'] = '{$a} etkinlik';
+$string['day_streak'] = '{$a} Günlük Seri';
+$string['consecutive_days_active'] = '{$a} ardışık gün aktif';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Ders Notu';
+$string['student_no_grade_yet'] = 'Henüz not yok';
+$string['student_progress_activities'] = 'Etkinlikler';
+$string['student_progress_sections'] = 'Bölümler';
+$string['student_see_more_dates'] = 'Daha fazla göster';
+$string['student_show_less_dates'] = 'Daha az göster';
+$string['student_no_upcoming_deadlines'] = 'Yaklaşan teslim tarihi yok';
+$string['student_preferences_heading'] = 'Tercihler';
+$string['student_preferences_desc'] = 'Derslerinizin ve yaklaşan teslim tarihlerinin panelde nasıl görüntüleneceğini özelleştirin.';
+$string['pref_course_due_limit'] = 'Ders Kartı Başına Yaklaşan Teslim Tarihleri';
+$string['pref_course_due_limit_desc'] = 'Her ders kartında kaç adet yaklaşan teslim tarihi gösterileceğini seçin (1–50) veya "Tümü"nü işaretleyin.';
+$string['pref_course_due_count_label'] = 'Gösterilecek tarih sayısı:';
+$string['pref_course_due_all'] = 'Tüm yaklaşan teslim tarihlerini göster';
+$string['save_preferences'] = 'Tercihleri Kaydet';
+$string['privacy:metadata:preference:course_due_limit'] = 'Kullanıcının her ders kartında görmek istediği yaklaşan teslim tarihi sayısı.';

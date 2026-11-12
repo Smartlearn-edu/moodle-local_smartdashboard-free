@@ -76,6 +76,14 @@ $functions = [
         'type'        => 'read',
         'ajax'        => true,
     ],
+    'local_smartdashboard_save_student_preferences' => [
+        'classname'     => 'local_smartdashboard\external\analytics',
+        'methodname'    => 'save_student_preferences',
+        'description'   => 'Save student dashboard preferences such as due dates display limit',
+        'type'          => 'write',
+        'ajax'          => true,
+        'loginrequired' => true,
+    ],
     // Programs plugin integration.
     'local_smartdashboard_get_programs' => [
         'classname'   => 'local_smartdashboard\external\analytics',

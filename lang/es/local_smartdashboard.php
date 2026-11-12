@@ -379,3 +379,29 @@ $string['aicooldowndesc'] = 'Tiempo mínimo en minutos entre solicitudes de aná
 // Reset Information
 $string['resetcolorsheading'] = 'Restablecer Colores';
 $string['resetcolorsdesc'] = 'Para restablecer todos los colores a sus valores predeterminados, borra cada campo de color y guarda la configuración. El plugin utilizará automáticamente la combinación de colores predeterminada.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Resumen de Calificaciones';
+$string['study_activity'] = 'Actividad de Estudio';
+$string['past_7_days_actions'] = 'Últimos 7 días (Acciones de aprendizaje)';
+$string['actions_count'] = '{$a} acciones';
+$string['day_streak'] = 'Racha de {$a} días';
+$string['consecutive_days_active'] = '{$a} días consecutivos activo';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Calificación del curso';
+$string['student_no_grade_yet'] = 'Sin calificación aún';
+$string['student_progress_activities'] = 'Actividades';
+$string['student_progress_sections'] = 'Secciones';
+$string['student_see_more_dates'] = 'Ver más';
+$string['student_show_less_dates'] = 'Ver menos';
+$string['student_no_upcoming_deadlines'] = 'No hay entregas próximas';
+$string['student_preferences_heading'] = 'Preferencias';
+$string['student_preferences_desc'] = 'Personaliza cómo se muestran tus cursos y entregas próximas en el panel.';
+$string['pref_course_due_limit'] = 'Fechas de entrega por tarjeta de curso';
+$string['pref_course_due_limit_desc'] = 'Elige cuántas fechas de entrega próximas mostrar en cada tarjeta de curso (1–50), o selecciona "Todas".';
+$string['pref_course_due_count_label'] = 'Fechas a mostrar:';
+$string['pref_course_due_all'] = 'Mostrar todas las entregas próximas';
+$string['save_preferences'] = 'Guardar preferencias';
+$string['privacy:metadata:preference:course_due_limit'] = 'El número preferido de entregas próximas a mostrar por tarjeta de curso.';

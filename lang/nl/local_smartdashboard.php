@@ -380,3 +380,29 @@ $string['aicooldowndesc'] = 'Minimale tijd in minuten tussen analyseverzoeken om
 // Reset Information
 $string['resetcolorsheading'] = 'Kleuren herstellen';
 $string['resetcolorsdesc'] = 'Om alle kleuren terug te zetten naar de standaardwaarden, maakt u elk kleurveld leeg en slaat u de instellingen op. De plug-in gebruikt automatisch het standaardkleurenschema.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Cijferoverzicht';
+$string['study_activity'] = 'Studieactiviteit';
+$string['past_7_days_actions'] = 'Afgelopen 7 dagen (Leeracties)';
+$string['actions_count'] = '{$a} acties';
+$string['day_streak'] = '{$a} dagen reeks';
+$string['consecutive_days_active'] = '{$a} opeenvolgende dagen actief';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Cursuscijfer';
+$string['student_no_grade_yet'] = 'Nog geen cijfer';
+$string['student_progress_activities'] = 'Activiteiten';
+$string['student_progress_sections'] = 'Secties';
+$string['student_see_more_dates'] = 'Meer tonen';
+$string['student_show_less_dates'] = 'Minder tonen';
+$string['student_no_upcoming_deadlines'] = 'Geen komende deadlines';
+$string['student_preferences_heading'] = 'Voorkeuren';
+$string['student_preferences_desc'] = 'Pas aan hoe je cursussen en komende deadlines op het dashboard worden weergegeven.';
+$string['pref_course_due_limit'] = 'Komende deadlines per cursuskaart';
+$string['pref_course_due_limit_desc'] = 'Kies hoeveel komende deadlines per cursuskaart worden getoond (1–50), of selecteer "Alles".';
+$string['pref_course_due_count_label'] = 'Te tonen datums:';
+$string['pref_course_due_all'] = 'Alle komende deadlines tonen';
+$string['save_preferences'] = 'Voorkeuren opslaan';
+$string['privacy:metadata:preference:course_due_limit'] = 'Het voorkeursaantal komende deadlines per cursuskaart.';

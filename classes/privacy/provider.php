@@ -58,6 +58,11 @@ class provider implements
             'privacy:metadata:preference:dismissed_announcements'
         );
 
+        $collection->add_user_preference(
+            'local_smartdashboard_course_due_limit',
+            'privacy:metadata:preference:course_due_limit'
+        );
+
         return $collection;
     }
 
@@ -164,6 +169,17 @@ class provider implements
                     'local_smartdashboard_dismissed_announcements',
                     $dismissed,
                     get_string('privacy:metadata:preference:dismissed_announcements', 'local_smartdashboard')
+                );
+        }
+
+        $courseduelimit = get_user_preferences('local_smartdashboard_course_due_limit', null, $userid);
+        if ($courseduelimit !== null) {
+            \core_privacy\local\request\writer::with_context(\context_system::instance())
+                ->export_user_preference(
+                    'local_smartdashboard',
+                    'local_smartdashboard_course_due_limit',
+                    $courseduelimit,
+                    get_string('privacy:metadata:preference:course_due_limit', 'local_smartdashboard')
                 );
         }
     }

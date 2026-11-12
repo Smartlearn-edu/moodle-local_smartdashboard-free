@@ -49,7 +49,7 @@
             </div>
 
             <!-- Middle: Badges / Mentee Search -->
-            <div class="col-12 col-md-3 col-lg-4 mb-3 mb-md-0 d-flex flex-column justify-content-center">
+            <div class="col-12 {{#showheadermetrics}}col-md-3 col-lg-4{{/showheadermetrics}}{{^showheadermetrics}}col-md-8 col-lg-9{{/showheadermetrics}} mb-3 mb-md-0 d-flex flex-column justify-content-center">
                 {{#isparent}}
                 <div class="d-flex flex-column gap-2">
                     {{#hasmenteeprograms}}
@@ -121,15 +121,16 @@
                 {{/isparent}}
             </div>
             
+            {{#showheadermetrics}}
             <!-- Right: Metric Cards -->
-            <div class="col-12 col-md-5 col-lg-5">
+            <div class="col-12 col-md-5 col-lg-5" id="header-metric-cards">
                 <div class="row g-2 justify-content-md-end">
                     
                     <!-- Grade Avg -->
                     <div class="col-4 col-md-auto">
                     <div class="card rounded-4 student-info-card h-100">
                         <div class="card-body p-2 px-3 text-center text-md-start">
-                            <div class="text-secondary small">Grade Avg:</div>
+                            <div class="text-secondary small">{{#str}}grade_avg, local_smartdashboard{{/str}}</div>
                             <div class="fs-5 fw-bold smart-text-adaptive">
                                 {{#hasoverall}}{{studentoverall}}% <span class="text-success ms-1" style="font-size: 0.8em;">↑</span>{{/hasoverall}}
                                 {{^hasoverall}}<span class="text-secondary opacity-75" title="No graded courses yet" data-bs-toggle="tooltip">-</span>{{/hasoverall}}
@@ -142,8 +143,8 @@
                     <div class="col-4 col-md-auto">
                     <div class="card rounded-4 student-info-card h-100">
                         <div class="card-body p-2 px-3 text-center text-md-start">
-                            <div class="text-secondary small">Courses:</div>
-                            <div class="fs-5 fw-bold smart-text-adaptive">{{studentkpicourses}} <span class="fs-6 fw-normal">Active</span></div>
+                            <div class="text-secondary small">{{#str}}courses_label, local_smartdashboard{{/str}}</div>
+                            <div class="fs-5 fw-bold smart-text-adaptive">{{studentkpicourses}} <span class="fs-6 fw-normal">{{#str}}active_label, local_smartdashboard{{/str}}</span></div>
                         </div>
                     </div>
                     </div>
@@ -152,14 +153,15 @@
                     <div class="col-4 col-md-auto">
                     <div class="card rounded-4 student-info-card h-100">
                         <div class="card-body p-2 px-3 text-center text-md-start">
-                            <div class="text-secondary small">Streak:</div>
-                            <div class="fs-5 fw-bold smart-text-adaptive">{{studentstreak}} days 🔥</div>
+                            <div class="text-secondary small">{{#str}}streak_label, local_smartdashboard{{/str}}</div>
+                            <div class="fs-5 fw-bold smart-text-adaptive">{{studentstreak}} {{#str}}days_label, local_smartdashboard{{/str}} 🔥</div>
                         </div>
                     </div>
                     </div>
 
                 </div>
             </div>
+            {{/showheadermetrics}}
         </div>
     </div>
 
@@ -353,9 +355,16 @@
             <!-- Content Sections -->
             <div id="content-container">
                 
+                {{#showagenda}}
                 {{> local_smartdashboard/sections/daily_plan }}
+                {{/showagenda}}
                 {{> local_smartdashboard/sections/grade_details }}
                 {{> local_smartdashboard/sections/overview }}
+                {{#showstudentwidgets}}
+                {{> local_smartdashboard/sections/student_deadlines }}
+                {{> local_smartdashboard/sections/student_grades }}
+                {{> local_smartdashboard/sections/student_activity }}
+                {{/showstudentwidgets}}
                 {{> local_smartdashboard/sections/progress }}
                 {{> local_smartdashboard/sections/grading }}
                 {{> local_smartdashboard/sections/analytics }}

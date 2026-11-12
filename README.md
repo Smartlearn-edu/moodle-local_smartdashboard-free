@@ -50,8 +50,11 @@ Smart Dashboard is distributed under the **In-Place Drop-In Upgrade Model**. You
 
 ## 🌟 Features at a Glance
 
-### Course Overview & Banner
+### Course Overview & Expiry Tracking
 - Course cards with student counts & custom images
+- **Course Enrolment Expiry & End-Date Tracking**: Real-time evaluation of student enrolment duration, course end-dates, and countdown days left
+- **Tri-State Course Filter Tabs**: Effortlessly switch between **Active Courses**, **Expiring Soon**, and **Expired Courses**
+- **Near-Expiry Early Warning**: Pulsing warning badges and countdown alerts when courses are within the enrolment method's notification threshold
 - Admin category browser with enrollment statistics
 - Personalized student welcome banner with avatar and shortcut icons grid (up to 10 customizable links)
 
@@ -65,7 +68,7 @@ Smart Dashboard is distributed under the **In-Place Drop-In Upgrade Model**. You
 ### Grading & Agenda
 - Centralized pending grading queues across all teaching courses
 - Homework/assignments breakdown with due dates
-- **Today's Agenda (Daily Plan)**: Syncs student task schedule dynamically (integrates with Moodle Adaptive Study Plans `mod_adaptiveplan`)
+- **Today's Agenda (Daily Plan)**: Syncs student task schedule dynamically (integrates with Moodle Adaptive Study Plans `mod_adaptiveplan`; automatically hidden from navigation if the module is not installed or enabled)
 
 ### Parent & Mentor 360° Portal
 - **Mentee Switcher**: Easily toggle between multiple assigned students or mentees
@@ -106,8 +109,10 @@ Smart Dashboard is distributed under the **In-Place Drop-In Upgrade Model**. You
 
 ### Settings & Configuration
 - Custom shortcut icons configuration (name, class, URL)
+- Top banner summary metric cards visibility toggle (`showheadermetrics`)
+- Course expiration display & alerts toggle (`showcourseexpiry`)
 - Dashboard Replacement redirect options (redirect specific roles from default `/my/`)
-- Payment calculation mode settings
+- Payment visibility toggle (`showpayments`) & calculation mode settings
 - n8n webhook settings (URL & token) for risk notifications
 - Modular rule calculation thresholds
 
@@ -347,6 +352,78 @@ public function applicable_formats() {
 }
 ```
 > **Note:** Make sure to **Purge all caches** (*Site administration → Development → Purge caches*) after saving the file to see the block in the "Add a block" menu!
+
+### Theme Compatibility Fix / Fallback — New Learning (`mb2nl`)
+
+When using the **New Learning (`mb2nl`)** commercial theme with transparent header mode (`theader_transparent`), hiding `#page-header` and resetting `.container-fluid` padding on Smart Dashboard can cause the top navbar to render white text on a white background. To fix this without modifying plugin files, add the following CSS under **Site administration → Appearance → Themes → New Learning (`mb2nl`) → Custom CSS**, then purge Moodle caches:
+
+```css
+/* Give mb2nl's transparent header-inner2 its dark navy backdrop & flow height on Smart Dashboard */
+body.path-local-smartdashboard.theader_transparent header#main-header,
+body.path-local-smartdashboard.theader_transparent .header-inner2 {
+    position: relative;
+    min-height: var(--headerh);
+    background-color: var(--mb2-pb-pheadergrad1, #001d62);
+    background-image: linear-gradient(155deg, var(--mb2-pb-pheadergrad1, #001d62) 3.6%, var(--mb2-pb-pheadergrad2, #001d62) 100.2%);
+}
+
+/* Restore #main-header .container-fluid padding & width overridden by local_smartdashboard */
+body.path-local-smartdashboard #main-header .container-fluid {
+    max-width: 1270px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+@media only screen and (min-width: 992px) {
+    body.path-local-smartdashboard #main-header .container-fluid {
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+}
+@media only screen and (min-width: 1300px) {
+    body.path-local-smartdashboard.headerfw #main-header .container-fluid {
+        max-width: 100%;
+    }
+}
+
+/* Optional: fix "Kopere Dashboard" link contrast against the dark navy navbar */
+body.path-local-smartdashboard #main-header ul.mb2mm li.nav-item > a.nav-link {
+    color: var(--mb2-pb-navcolor, #fff);
+}
+```
+
+### Theme Compatibility Fix / Fallback — Course Filter Pills (Non-SmartLearn Themes)
+
+When using a theme other than **SmartLearn** (such as Boost, Classic, Moove, New Learning `mb2nl`, or custom Bootstrap themes), selecting the **Expiring Soon** or **Expired Courses** tab in **My Courses** (`#studentCourseTabs`) may render dark text on a dark active pill background, and the unselected **Active Courses** tab may revert to the theme's link color. To fix this without modifying plugin files, add the following CSS under **Site administration → Appearance → Themes → *(Your Active Theme)* → Advanced settings → Raw SCSS** (or **Custom CSS**), then purge Moodle caches:
+
+```css
+/* Fix #studentCourseTabs pill contrast (inactive & active) on non-SmartLearn themes */
+.smartdashboard-light #studentCourseTabs .nav-link:not(.active) {
+    color: #1e293b !important;
+    background-color: transparent;
+}
+
+.smartdashboard-light #studentCourseTabs .nav-link:not(.active):hover {
+    color: #0f172a !important;
+    background-color: rgba(15, 23, 42, 0.06);
+}
+
+.smartdashboard-dark #studentCourseTabs .nav-link:not(.active) {
+    color: #e2e8f0 !important;
+    background-color: transparent;
+}
+
+.smartdashboard-dark #studentCourseTabs .nav-link:not(.active):hover {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dashboard-container #studentCourseTabs .nav-link.active {
+    background-color: var(--bs-nav-pills-link-active-bg, #3b82f6) !important;
+    color: var(--bs-nav-pills-link-active-color, #ffffff) !important;
+}
+```
 
 ---
 

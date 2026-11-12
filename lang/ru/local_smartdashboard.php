@@ -379,3 +379,29 @@ $string['aicooldowndesc'] = 'Минимальное время в минутах
 // Reset Information
 $string['resetcolorsheading'] = 'Сброс цветов';
 $string['resetcolorsdesc'] = 'Чтобы сбросить все цвета к значениям по умолчанию, очистите каждое поле цвета и сохраните настройки. Плагин автоматически применит цветовую схему по умолчанию.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Сводка оценок';
+$string['study_activity'] = 'Учебная активность';
+$string['past_7_days_actions'] = 'За последние 7 дней (Учебные действия)';
+$string['actions_count'] = '{$a} действий';
+$string['day_streak'] = 'Серия: {$a} дн.';
+$string['consecutive_days_active'] = '{$a} дн. подряд активности';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Оценка за курс';
+$string['student_no_grade_yet'] = 'Пока нет оценки';
+$string['student_progress_activities'] = 'Элементы';
+$string['student_progress_sections'] = 'Разделы';
+$string['student_see_more_dates'] = 'Показать ещё';
+$string['student_show_less_dates'] = 'Свернуть';
+$string['student_no_upcoming_deadlines'] = 'Нет предстоящих сроков сдачи';
+$string['student_preferences_heading'] = 'Предпочтения';
+$string['student_preferences_desc'] = 'Настройте отображение ваших курсов и предстоящих сроков сдачи на панели.';
+$string['pref_course_due_limit'] = 'Предстоящие сроки сдачи на карточке курса';
+$string['pref_course_due_limit_desc'] = 'Выберите количество отображаемых сроков сдачи на карточке курса (1–50) или выберите «Все».';
+$string['pref_course_due_count_label'] = 'Количество дат:';
+$string['pref_course_due_all'] = 'Показать все предстоящие сроки сдачи';
+$string['save_preferences'] = 'Сохранить предпочтения';
+$string['privacy:metadata:preference:course_due_limit'] = 'Предпочитаемое пользователем количество сроков сдачи на карточке курса.';

@@ -85,6 +85,13 @@ if ($hassiteconfig) {
         ]
     ));
 
+    $settings->add(new admin_setting_configcheckbox(
+        'local_smartdashboard/showheadermetrics',
+        get_string('showheadermetrics', 'local_smartdashboard'),
+        get_string('showheadermetrics_desc', 'local_smartdashboard'),
+        1
+    ));
+
     // --- Course Catalog Settings ---
     $settings->add(new admin_setting_heading(
         'local_smartdashboard/catalog_heading',
@@ -96,6 +103,13 @@ if ($hassiteconfig) {
         'local_smartdashboard/showsitecatalog',
         get_string('showsitecatalog', 'local_smartdashboard'),
         get_string('showsitecatalog_desc', 'local_smartdashboard'),
+        1
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'local_smartdashboard/showcourseexpiry',
+        get_string('showcourseexpiry', 'local_smartdashboard'),
+        get_string('showcourseexpiry_desc', 'local_smartdashboard'),
         1
     ));
 

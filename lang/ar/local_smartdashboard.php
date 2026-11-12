@@ -227,13 +227,43 @@ $string['student_no_progress'] = 'غير متتبع';
 $string['student_due_soon'] = 'خلال {$a} يوم';
 $string['student_view_course'] = 'عرض الدورة';
 $string['student_course_progress'] = 'التقدم في الدورة';
-$string['student_active_courses'] = 'الدورات النشطة';
+$string['student_active_courses'] = 'النشطة';
 $string['student_next_deadline'] = 'الموعد النهائي القادم';
 $string['student_recent_feedback'] = 'أحدث الملاحظات';
 $string['student_no_feedback'] = 'لا توجد ملاحظات حديثة متاحة.';
 $string['student_none'] = 'لا يوجد';
 $string['student_my_badges'] = 'أحدث شاراتي';
 $string['student_no_badges'] = 'لم تحصل على أي شارات بعد. واصل العمل الجيد!';
+
+// Course expiry and enrollment strings.
+$string['showcourseexpiry'] = 'إظهار تاريخ انتهاء المساق وتنبيهات انتهاء التسجيل';
+$string['showcourseexpiry_desc'] = 'عرض تاريخ انتهاء التسجيل أو المساق في بطاقات المقررات وإظهار شريط تنبيه عند اقتراب انتهاء الوصول إلى المقرر.';
+$string['course_ends_on'] = 'ينتهي: {$a}';
+$string['course_ends_countdown'] = 'ينتهي: {$a->date} (متبقي {$a->days} يوم)';
+$string['course_ends_today'] = 'ينتهي: {$a} (اليوم)';
+$string['course_ends_one_day'] = 'ينتهي: {$a} (متبقي يوم واحد)';
+$string['course_expiring_alert_title'] = 'أوشك التسجيل في بعض المقررات على الانتهاء';
+$string['course_expiring_alert_desc'] = 'لديك تسجيلات في مقررات تقترب من تاريخ انتهائها. يرجى إتمام أنشطتك قبل انتهاء صلاحية الوصول.';
+$string['access_expires_soon'] = 'ينتهي قريباً';
+$string['student_expired_courses'] = 'المنتهية';
+$string['student_no_expired_courses'] = 'لا توجد مقررات دراسية منتهية.';
+$string['student_no_active_courses'] = 'لا توجد مقررات دراسية نشطة حالياً.';
+$string['course_expired_on'] = 'انتهى في {$a}';
+$string['course_enrolment_ended'] = 'انتهت صلاحية التسجيل';
+$string['course_status_expired'] = 'منتهي';
+$string['student_expiring_soon_courses'] = 'تنتهي قريباً';
+$string['student_no_expiring_courses'] = 'لا توجد مقررات تنتهي قريباً.';
+
+// Header metrics settings and labels.
+$string['headermetrics_heading'] = 'إحصائيات ومؤشرات الشريط العلوي';
+$string['headermetrics_heading_desc'] = 'تهيئة ظهور بطاقات الإحصائيات الموجزة في الشريط العلوي (معدل الدرجات، المقررات النشطة، وأيام التفاعل المستمر).';
+$string['showheadermetrics'] = 'إظهار بطاقات إحصائيات الشريط العلوي';
+$string['showheadermetrics_desc'] = 'عرض بطاقات المؤشرات السريعة (معدل الدرجات، المقررات النشطة، وأيام التفاعل) في شريط الترحيب العلوي للوحة التحكم. عند التعطيل، سيتم إخفاء هذه البطاقات تماماً.';
+$string['grade_avg'] = 'معدل الدرجات:';
+$string['courses_label'] = 'المقررات:';
+$string['active_label'] = 'نشط';
+$string['streak_label'] = 'التفاعل:';
+$string['days_label'] = 'أيام';
 $string['studentgrades:view'] = 'عرض تقرير درجات دورة الطالب';
 $string['studentgrades:viewall'] = 'عرض تقارير درجات الدورات لجميع المستخدمين';
 $string['selectuser'] = 'اختر المستخدم';
@@ -342,3 +372,28 @@ $string['aicooldown'] = 'فترة انتظار التحليل (بالدقائق)
 $string['aicooldowndesc'] = 'الحد الأدنى للوقت بالدقائق بين طلبات التحليل لتوفير البيانات الحيوية. اضبطه على 0 للتعطيل.';
 $string['resetcolorsheading'] = 'إعادة تعيين الألوان';
 $string['resetcolorsdesc'] = 'لإعادة تعيين كافة الألوان إلى قيمها الافتراضية، امسح كل حقل لون واحفظ الإعدادات. سيستخدم الملحق تلقائياً نظام الألوان الافتراضي.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'ملخص الدرجات';
+$string['study_activity'] = 'نشاط الدراسة';
+$string['past_7_days_actions'] = 'آخر 7 أيام (أنشطة التعلم)';
+$string['actions_count'] = '{$a} أنشطة';
+$string['day_streak'] = 'سلسلة {$a} يوم';
+$string['consecutive_days_active'] = '{$a} أيام متتالية من النشاط';
+
+// بطاقات المقررات الدراسية وتفضيلات الطالب.
+$string['student_course_grade'] = 'درجة المقرر';
+$string['student_no_grade_yet'] = 'لا توجد درجة بعد';
+$string['student_progress_activities'] = 'الأنشطة';
+$string['student_progress_sections'] = 'الأقسام';
+$string['student_see_more_dates'] = 'عرض المزيد';
+$string['student_show_less_dates'] = 'عرض أقل';
+$string['student_no_upcoming_deadlines'] = 'لا توجد مواعيد تسليم قادمة';
+$string['student_preferences_heading'] = 'التفضيلات';
+$string['student_preferences_desc'] = 'خصّص طريقة عرض مقرراتك الدراسية ومواعيد التسليم القادمة في لوحة التحكم.';
+$string['pref_course_due_limit'] = 'عدد مواعيد التسليم القادمة لكل مقرر';
+$string['pref_course_due_limit_desc'] = 'اختر عدد مواعيد التسليم القادمة التي تظهر مباشرة في كل بطاقة مقرر (من 1 إلى 50)، أو اختر "عرض الكل" لإظهار جميع المواعيد.';
+$string['pref_course_due_count_label'] = 'عدد المواعيد المعروضة:';
+$string['pref_course_due_all'] = 'عرض جميع مواعيد التسليم القادمة';
+$string['save_preferences'] = 'حفظ التفضيلات';
+$string['privacy:metadata:preference:course_due_limit'] = 'العدد المفضل لدى المستخدم لمواعيد التسليم القادمة المعروضة في كل بطاقة مقرر.';

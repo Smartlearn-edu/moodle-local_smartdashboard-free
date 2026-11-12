@@ -337,3 +337,29 @@ $string['aicooldown'] = 'Analyse-Abklingzeit (Minuten)';
 $string['aicooldowndesc'] = 'Mindestzeit in Minuten zwischen Analyseanfragen zum Schutz kritischer Ressourcen. Zum Deaktivieren auf 0 setzen.';
 $string['resetcolorsheading'] = 'Farben zurücksetzen';
 $string['resetcolorsdesc'] = 'Um alle Farben auf ihre Standardwerte zurückzusetzen, leeren Sie jedes Farbfeld und speichern Sie die Einstellungen. Das Plugin verwendet dann automatisch das Standardfarbschema.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Notenübersicht';
+$string['study_activity'] = 'Lernaktivität';
+$string['past_7_days_actions'] = 'Letzte 7 Tage (Lernaktivitäten)';
+$string['actions_count'] = '{$a} Aktionen';
+$string['day_streak'] = '{$a}-Tage-Serie';
+$string['consecutive_days_active'] = '{$a} aufeinanderfolgende Tage aktiv';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Kursnote';
+$string['student_no_grade_yet'] = 'Noch keine Note';
+$string['student_progress_activities'] = 'Aktivitäten';
+$string['student_progress_sections'] = 'Abschnitte';
+$string['student_see_more_dates'] = 'Mehr anzeigen';
+$string['student_show_less_dates'] = 'Weniger anzeigen';
+$string['student_no_upcoming_deadlines'] = 'Keine anstehenden Fristen';
+$string['student_preferences_heading'] = 'Einstellungen';
+$string['student_preferences_desc'] = 'Passen Sie an, wie Ihre Kurse und anstehenden Fristen im Dashboard angezeigt werden.';
+$string['pref_course_due_limit'] = 'Anstehende Fristen pro Kurskarte';
+$string['pref_course_due_limit_desc'] = 'Wählen Sie aus, wie viele anstehende Fristen pro Kurskarte angezeigt werden sollen (1–50), oder wählen Sie „Alle“.';
+$string['pref_course_due_count_label'] = 'Anzuzeigende Termine:';
+$string['pref_course_due_all'] = 'Alle anstehenden Fristen anzeigen';
+$string['save_preferences'] = 'Einstellungen speichern';
+$string['privacy:metadata:preference:course_due_limit'] = 'Die bevorzugte Anzahl anstehender Fristen pro Kurskarte.';

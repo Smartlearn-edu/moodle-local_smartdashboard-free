@@ -337,3 +337,29 @@ $string['aicooldown'] = 'Tempo di attesa analisi (minuti)';
 $string['aicooldowndesc'] = 'Tempo minimo in minuti tra le richieste di analisi per il risparmio critico di risorse. Imposta su 0 per disabilitare.';
 $string['resetcolorsheading'] = 'Ripristina colori';
 $string['resetcolorsdesc'] = 'Per ripristinare tutti i colori ai valori predefiniti, svuota ciascun campo colore e salva le impostazioni. Il plugin utilizzerà automaticamente lo schema di colori predefinito.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Riepilogo dei Voti';
+$string['study_activity'] = 'Attività di Studio';
+$string['past_7_days_actions'] = 'Ultimi 7 giorni (Azioni di apprendimento)';
+$string['actions_count'] = '{$a} azioni';
+$string['day_streak'] = 'Serie di {$a} giorni';
+$string['consecutive_days_active'] = '{$a} giorni consecutivi di attività';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Voto del corso';
+$string['student_no_grade_yet'] = 'Nessun voto';
+$string['student_progress_activities'] = 'Attività';
+$string['student_progress_sections'] = 'Sezioni';
+$string['student_see_more_dates'] = 'Mostra altro';
+$string['student_show_less_dates'] = 'Mostra meno';
+$string['student_no_upcoming_deadlines'] = 'Nessuna scadenza imminente';
+$string['student_preferences_heading'] = 'Preferenze';
+$string['student_preferences_desc'] = 'Personalizza la visualizzazione dei corsi e delle prossime scadenze nella dashboard.';
+$string['pref_course_due_limit'] = 'Scadenze imminenti per scheda corso';
+$string['pref_course_due_limit_desc'] = 'Scegli quante scadenze mostrare in ogni scheda del corso (1–50), oppure seleziona "Tutte".';
+$string['pref_course_due_count_label'] = 'Date da mostrare:';
+$string['pref_course_due_all'] = 'Mostra tutte le scadenze imminenti';
+$string['save_preferences'] = 'Salva preferenze';
+$string['privacy:metadata:preference:course_due_limit'] = 'Il numero preferito di scadenze imminenti da mostrare in ogni scheda corso.';

@@ -379,3 +379,29 @@ $string['aicooldowndesc'] = 'Waktu minimum dalam hitungan menit antara permintaa
 // Reset Information
 $string['resetcolorsheading'] = 'Atur Ulang Warna';
 $string['resetcolorsdesc'] = 'Untuk mengatur ulang semua warna ke nilai standarnya, kosongkan setiap bidang warna dan simpan pengaturan. Plugin akan secara otomatis menggunakan skema warna default.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Ringkasan Nilai';
+$string['study_activity'] = 'Aktivitas Belajar';
+$string['past_7_days_actions'] = '7 Hari Terakhir (Aktivitas Belajar)';
+$string['actions_count'] = '{$a} aktivitas';
+$string['day_streak'] = 'Beruntun {$a} Hari';
+$string['consecutive_days_active'] = 'Aktif {$a} hari berturut-turut';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Nilai Kursus';
+$string['student_no_grade_yet'] = 'Belum ada nilai';
+$string['student_progress_activities'] = 'Aktivitas';
+$string['student_progress_sections'] = 'Bagian';
+$string['student_see_more_dates'] = 'Lihat lainnya';
+$string['student_show_less_dates'] = 'Tampilkan lebih sedikit';
+$string['student_no_upcoming_deadlines'] = 'Tidak ada tenggat waktu mendatang';
+$string['student_preferences_heading'] = 'Preferensi';
+$string['student_preferences_desc'] = 'Sesuaikan tampilan kursus dan tenggat waktu mendatang di dasbor.';
+$string['pref_course_due_limit'] = 'Tenggat Waktu Mendatang per Kartu Kursus';
+$string['pref_course_due_limit_desc'] = 'Pilih jumlah tenggat waktu mendatang yang ditampilkan di setiap kartu kursus (1–50), atau pilih "Semua".';
+$string['pref_course_due_count_label'] = 'Tanggal yang ditampilkan:';
+$string['pref_course_due_all'] = 'Tampilkan semua tenggat waktu mendatang';
+$string['save_preferences'] = 'Simpan Preferensi';
+$string['privacy:metadata:preference:course_due_limit'] = 'Jumlah tenggat waktu mendatang pilihan pengguna di setiap kartu kursus.';

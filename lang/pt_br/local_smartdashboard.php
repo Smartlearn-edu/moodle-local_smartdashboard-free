@@ -380,3 +380,29 @@ $string['aicooldowndesc'] = 'Tempo mínimo em minutos entre solicitações de an
 // Reset Information
 $string['resetcolorsheading'] = 'Redefinir Cores';
 $string['resetcolorsdesc'] = 'Para redefinir todas as cores para seus valores padrão, limpe cada campo de cor e salve as configurações. O plugin usará automaticamente o esquema de cores padrão.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Resumo de Notas';
+$string['study_activity'] = 'Atividade de Estudo';
+$string['past_7_days_actions'] = 'Últimos 7 dias (Ações de aprendizagem)';
+$string['actions_count'] = '{$a} ações';
+$string['day_streak'] = 'Sequência de {$a} dias';
+$string['consecutive_days_active'] = '{$a} dias consecutivos ativo';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Nota do curso';
+$string['student_no_grade_yet'] = 'Sem nota ainda';
+$string['student_progress_activities'] = 'Atividades';
+$string['student_progress_sections'] = 'Seções';
+$string['student_see_more_dates'] = 'Ver mais';
+$string['student_show_less_dates'] = 'Ver menos';
+$string['student_no_upcoming_deadlines'] = 'Sem prazos próximos';
+$string['student_preferences_heading'] = 'Preferências';
+$string['student_preferences_desc'] = 'Personalize como seus cursos e próximos prazos são exibidos no painel.';
+$string['pref_course_due_limit'] = 'Prazos próximos por cartão de curso';
+$string['pref_course_due_limit_desc'] = 'Escolha quantos prazos próximos exibir em cada cartão de curso (1–50) ou selecione "Todos".';
+$string['pref_course_due_count_label'] = 'Datas para exibir:';
+$string['pref_course_due_all'] = 'Mostrar todos os próximos prazos';
+$string['save_preferences'] = 'Salvar preferências';
+$string['privacy:metadata:preference:course_due_limit'] = 'O número preferido de prazos próximos exibidos por cartão de curso.';

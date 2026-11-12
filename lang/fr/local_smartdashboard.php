@@ -379,3 +379,29 @@ $string['aicooldowndesc'] = 'Temps minimum en minutes entre les demandes d\'anal
 // Reset Information
 $string['resetcolorsheading'] = 'Réinitialiser les Couleurs';
 $string['resetcolorsdesc'] = 'Pour réinitialiser toutes les couleurs à leurs valeurs par défaut, effacez chaque champ de couleur et enregistrez les paramètres. Le plugin utilisera automatiquement le schéma de couleurs par défaut.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Résumé des Notes';
+$string['study_activity'] = 'Activité d\'Étude';
+$string['past_7_days_actions'] = '7 derniers jours (Actions d\'apprentissage)';
+$string['actions_count'] = '{$a} actions';
+$string['day_streak'] = 'Série de {$a} jours';
+$string['consecutive_days_active'] = '{$a} jours consécutifs d\'activité';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Note du cours';
+$string['student_no_grade_yet'] = 'Pas encore de note';
+$string['student_progress_activities'] = 'Activités';
+$string['student_progress_sections'] = 'Sections';
+$string['student_see_more_dates'] = 'Voir plus';
+$string['student_show_less_dates'] = 'Voir moins';
+$string['student_no_upcoming_deadlines'] = 'Aucune échéance à venir';
+$string['student_preferences_heading'] = 'Préférences';
+$string['student_preferences_desc'] = 'Personnalisez l’affichage de vos cours et des prochaines échéances sur le tableau de bord.';
+$string['pref_course_due_limit'] = 'Échéances à venir par carte de cours';
+$string['pref_course_due_limit_desc'] = 'Choisissez combien d’échéances afficher par carte de cours (1–50), ou sélectionnez « Tout ».';
+$string['pref_course_due_count_label'] = 'Dates à afficher :';
+$string['pref_course_due_all'] = 'Afficher toutes les échéances à venir';
+$string['save_preferences'] = 'Enregistrer les préférences';
+$string['privacy:metadata:preference:course_due_limit'] = 'Le nombre préféré d’échéances à venir affichées par carte de cours.';

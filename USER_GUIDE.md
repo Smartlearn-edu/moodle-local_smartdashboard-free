@@ -101,6 +101,7 @@ When a student logs in, the Smart Dashboard dynamically personalizes their view 
 ### Personalized Welcome Banner
 - Displays the student's full name, profile avatar, and contextual greeting.
 - Displays active enrolled course count and quick status badges.
+- **Top Summary Metric Cards**: Displays quick-glance Grade Average, Active Courses count, and Learning Streak. Can be toggled on or off via Site administration (`showheadermetrics`).
 
 ### Customizable Quick Shortcuts Grid
 - Up to 10 customizable shortcut buttons configured by the site administrator (e.g., Course Catalog, Digital Library, Study Groups, Calendar, Student Support).
@@ -126,7 +127,7 @@ Categorizes all upcoming assignments, quizzes, and deliverables by urgency:
 - **HTML / CSV Export**: Export your complete grade report with one click for offline review or portfolio records.
 
 ### Today's Agenda & Adaptive Study Plan
-- Synchronizes with Moodle Adaptive Study Plans (`mod_adaptiveplan`).
+- Synchronizes with Moodle Adaptive Study Plans (`mod_adaptiveplan`). Automatically hidden from navigation if `mod_adaptiveplan` is not installed or enabled.
 - Breaks down your daily study schedule into bite-sized, actionable tasks with estimated completion durations.
 - Interactive checklist to track study progress throughout the day.
 

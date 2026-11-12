@@ -20,6 +20,23 @@
                         </a>
                     </li>
                     {{/showoverview}}
+                    {{#showstudentwidgets}}
+                    <li class="nav-item" id="nav-upcoming-deadlines">
+                        <a class="nav-link" style="cursor: pointer;" data-section="section-upcoming-deadlines">
+                            <i class="fa fa-calendar-o"></i> <span class="nav-text">{{#str}}student_upcoming_deadlines, local_smartdashboard{{/str}}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" id="nav-my-grades">
+                        <a class="nav-link" style="cursor: pointer;" data-section="section-my-grades">
+                            <i class="fa fa-bar-chart"></i> <span class="nav-text">{{#str}}grades_summary, local_smartdashboard{{/str}}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" id="nav-study-activity">
+                        <a class="nav-link" style="cursor: pointer;" data-section="section-study-activity">
+                            <i class="fa fa-fire"></i> <span class="nav-text">{{#str}}study_activity, local_smartdashboard{{/str}}</span>
+                        </a>
+                    </li>
+                    {{/showstudentwidgets}}
                     {{#showagenda}}
                     <li class="nav-item" id="nav-daily-plan">
                         <a class="nav-link" style="cursor: pointer;" data-section="section-daily-plan">

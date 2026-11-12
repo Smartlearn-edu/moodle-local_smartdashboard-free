@@ -258,13 +258,43 @@ $string['student_no_progress'] = 'Not tracked';
 $string['student_due_soon'] = 'In {$a} days';
 $string['student_view_course'] = 'View Course';
 $string['student_course_progress'] = 'Course Progress';
-$string['student_active_courses'] = 'Active Courses';
+$string['student_active_courses'] = 'Active';
 $string['student_next_deadline'] = 'Next Deadline';
 $string['student_recent_feedback'] = 'Recent Feedback';
 $string['student_no_feedback'] = 'No recent feedback available.';
 $string['student_none'] = 'None';
 $string['student_my_badges'] = 'My Latest Badges';
 $string['student_no_badges'] = 'You haven\'t earned any badges yet. Keep up the good work!';
+
+// Course expiry and enrollment strings.
+$string['showcourseexpiry'] = 'Show course end date and expiration alerts';
+$string['showcourseexpiry_desc'] = 'Display course enrolment expiration / end date on student course cards and show an alert banner when courses are near expiration.';
+$string['course_ends_on'] = 'Ends: {$a}';
+$string['course_ends_countdown'] = 'Ends: {$a->date} ({$a->days} days left)';
+$string['course_ends_today'] = 'Ends: {$a} (Today)';
+$string['course_ends_one_day'] = 'Ends: {$a} (1 day left)';
+$string['course_expiring_alert_title'] = 'Course Access Expiring Soon';
+$string['course_expiring_alert_desc'] = 'You have course enrolments approaching expiration. Please complete your coursework before access ends.';
+$string['access_expires_soon'] = 'Expiring soon';
+$string['student_expired_courses'] = 'Expired';
+$string['student_no_expired_courses'] = 'No expired courses.';
+$string['student_no_active_courses'] = 'No active courses currently enrolled.';
+$string['course_expired_on'] = 'Expired on {$a}';
+$string['course_enrolment_ended'] = 'Enrolment ended';
+$string['course_status_expired'] = 'Expired';
+$string['student_expiring_soon_courses'] = 'Expiring Soon';
+$string['student_no_expiring_courses'] = 'No courses expiring soon.';
+
+// Header metrics settings and labels.
+$string['headermetrics_heading'] = 'Header Summary Metrics';
+$string['headermetrics_heading_desc'] = 'Configure the visibility of top banner metric cards (Grade Avg, Active Courses, and Streak).';
+$string['showheadermetrics'] = 'Show header metric cards';
+$string['showheadermetrics_desc'] = 'Display the summary metric cards (Grade Average, Active Courses, and Study Streak) in the top dashboard banner. When disabled, these cards will be completely hidden.';
+$string['grade_avg'] = 'Grade Avg:';
+$string['courses_label'] = 'Courses:';
+$string['active_label'] = 'Active';
+$string['streak_label'] = 'Streak:';
+$string['days_label'] = 'days';
 
 
 
@@ -391,3 +421,28 @@ $string['resetcolorsdesc'] = 'To reset all colors to their default values, clear
 // Pro Edition features info.
 $string['pro_features_heading'] = 'Unlock Smart Dashboard Pro';
 $string['pro_features_desc'] = 'Take your institutional analytics further with Smart Dashboard Pro: Natural Language AI SQL Reports, Parent & Mentor 360° Portal, Revenue & Payment Analytics, and Automated n8n Webhook Alerts. <a href="https://smartlearn.education" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary mt-2 d-inline-block">Explore Pro Features &rarr;</a>';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Grades Summary';
+$string['study_activity'] = 'Study Activity';
+$string['past_7_days_actions'] = 'Past 7 Days (Learning Actions)';
+$string['actions_count'] = '{$a} actions';
+$string['day_streak'] = '{$a} Day Streak';
+$string['consecutive_days_active'] = '{$a} consecutive days active';
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Course Grade';
+$string['student_no_grade_yet'] = 'No grade yet';
+$string['student_progress_activities'] = 'Activities';
+$string['student_progress_sections'] = 'Sections';
+$string['student_see_more_dates'] = 'See more';
+$string['student_show_less_dates'] = 'Show less';
+$string['student_no_upcoming_deadlines'] = 'No upcoming deadlines';
+$string['student_preferences_heading'] = 'Preferences';
+$string['student_preferences_desc'] = 'Customize how your courses and upcoming deadlines are displayed on the dashboard.';
+$string['pref_course_due_limit'] = 'Upcoming Due Dates per Course Card';
+$string['pref_course_due_limit_desc'] = 'Choose how many upcoming due dates to display directly on each course card (1–50), or select "All" to show all upcoming deadlines.';
+$string['pref_course_due_count_label'] = 'Dates to show:';
+$string['pref_course_due_all'] = 'Show all upcoming due dates';
+$string['save_preferences'] = 'Save Preferences';
+$string['privacy:metadata:preference:course_due_limit'] = 'The user\'s preferred number of upcoming due dates to display on each course card.';

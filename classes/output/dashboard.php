@@ -405,7 +405,7 @@ class dashboard implements renderable, templatable
             // Fetch mentees
             if (!empty($filtered_mentee_ids)) {
                 [$insql2, $inparams2] = $DB->get_in_or_equal($filtered_mentee_ids);
-                $sql = "SELECT u.id, u.firstname, u.lastname, u.email, u.picture, u.imagealt
+                $sql = "SELECT DISTINCT u.id, u.firstname, u.lastname, u.email, u.picture, u.imagealt
                           FROM {user} u
                           JOIN {context} ctx ON ctx.instanceid = u.id AND ctx.contextlevel = ?
                           JOIN {role_assignments} ra ON ra.contextid = ctx.id
@@ -446,16 +446,28 @@ class dashboard implements renderable, templatable
 
                     // 2. Upcoming Deadlines
                     $now = time();
-                    $sql_events = "SELECT e.id, e.name, e.timestart, e.courseid, c.shortname as courseshortname
+                    $sql_events = "SELECT e.id, e.name, e.timestart, e.courseid, c.shortname AS courseshortname
                                      FROM {event} e
                                      JOIN {course} c ON c.id = e.courseid
-                                     JOIN {enrol} en ON en.courseid = c.id
-                                     JOIN {user_enrolments} ue ON ue.enrolid = en.id
-                                    WHERE ue.userid = :userid
+                                    WHERE EXISTS (
+                                          SELECT 1
+                                            FROM {enrol} en
+                                            JOIN {user_enrolments} ue ON ue.enrolid = en.id
+                                           WHERE en.courseid = c.id
+                                             AND ue.userid = :userid
+                                             AND ue.status = 0
+                                             AND en.status = 0
+                                          )
+                                      AND e.visible = 1
+                                      AND (e.userid = 0 OR e.userid = :evuserid)
                                       AND e.timestart > :now
                                       AND e.eventtype IN ('due', 'close') 
                                  ORDER BY e.timestart ASC";
-                    $upcomingevents = $DB->get_records_sql($sql_events, ['userid' => $mentee->id, 'now' => $now], 0, 2);
+                    $upcomingevents = $DB->get_records_sql($sql_events, [
+                        'userid' => $mentee->id,
+                        'evuserid' => $mentee->id,
+                        'now' => $now,
+                    ], 0, 2);
                     $deadlines = [];
                     foreach ($upcomingevents as $ev) {
                         $deadlines[] = [
@@ -654,30 +666,308 @@ class dashboard implements renderable, templatable
             $data->hasstudenticons = !empty($studenticons);
 
             // --- Student Overview: My Courses with Progress ---
-            $studentcourses = enrol_get_users_courses($this->targetuserid, true, 'id, fullname, shortname, summary, visible, category');
+            global $CFG, $OUTPUT, $USER;
+            require_once($CFG->libdir . '/completionlib.php');
+
+            $viewerid = !empty($USER->id) ? (int)$USER->id : $this->targetuserid;
+            $courseduelimit = (int)get_user_preferences('local_smartdashboard_course_due_limit', 5, $viewerid);
+            if ($courseduelimit < 0) {
+                $courseduelimit = 5;
+            } else if ($courseduelimit > 50) {
+                $courseduelimit = 50;
+            }
+            $data->courseduelimit = ($courseduelimit > 0) ? $courseduelimit : 5;
+            $data->isduelimitall = ($courseduelimit === 0);
+
+            // Pre-fetch course-level grades once so both course cards and My Grades summary share the same data.
+            $gradesql = "SELECT gg.id, gi.courseid, c.shortname AS courseshortname, c.fullname AS coursefullname,
+                                gg.finalgrade, gi.grademax, gi.grademin
+                           FROM {grade_grades} gg
+                           JOIN {grade_items} gi ON gi.id = gg.itemid
+                           JOIN {course} c ON c.id = gi.courseid
+                          WHERE gg.userid = :userid
+                            AND gi.itemtype = 'course'
+                            AND gg.finalgrade IS NOT NULL
+                            AND gi.hidden = 0
+                            AND gg.hidden = 0
+                            AND gi.grademax > 0
+                       ORDER BY c.fullname ASC";
+            $grades = $DB->get_records_sql($gradesql, ['userid' => $this->targetuserid]);
+
+            $data->studentgrades = [];
+            $coursegradesbyid = [];
+            $totalpercentage = 0;
+            $gradecount = 0;
+            $failing_courses = 0;
+
+            foreach ($grades as $g) {
+                $percent = round(($g->finalgrade / $g->grademax) * 100);
+                $gradeclass = 'text-danger';
+                $gradebadgeclass = 'bg-danger text-danger border-danger';
+                $lettergrade = 'F';
+
+                if ($percent >= 90) {
+                    $gradeclass = 'text-success';
+                    $gradebadgeclass = 'bg-success text-success border-success';
+                    $lettergrade = 'A';
+                } else if ($percent >= 85) {
+                    $gradeclass = 'text-success';
+                    $gradebadgeclass = 'bg-success text-success border-success';
+                    $lettergrade = 'A-';
+                } else if ($percent >= 80) {
+                    $gradeclass = 'text-primary';
+                    $gradebadgeclass = 'bg-primary text-primary border-primary';
+                    $lettergrade = 'B+';
+                } else if ($percent >= 75) {
+                    $gradeclass = 'text-primary';
+                    $gradebadgeclass = 'bg-primary text-primary border-primary';
+                    $lettergrade = 'B';
+                } else if ($percent >= 70) {
+                    $gradeclass = 'text-primary';
+                    $gradebadgeclass = 'bg-primary text-primary border-primary';
+                    $lettergrade = 'B-';
+                } else if ($percent >= 65) {
+                    $gradeclass = 'text-warning';
+                    $gradebadgeclass = 'bg-warning text-warning border-warning';
+                    $lettergrade = 'C+';
+                } else if ($percent >= 60) {
+                    $gradeclass = 'text-warning';
+                    $gradebadgeclass = 'bg-warning text-warning border-warning';
+                    $lettergrade = 'C';
+                } else if ($percent >= 50) {
+                    $gradeclass = 'text-warning';
+                    $gradebadgeclass = 'bg-warning text-warning border-warning';
+                    $lettergrade = 'D';
+                } else {
+                    $failing_courses++;
+                }
+
+                $graderawstr = rtrim(rtrim(number_format((float)$g->finalgrade, 2, '.', ''), '0'), '.');
+                $grademaxstr = rtrim(rtrim(number_format((float)$g->grademax, 2, '.', ''), '0'), '.');
+
+                $gradeentry = [
+                    'coursename' => format_string($g->courseshortname),
+                    'coursefullname' => format_string($g->coursefullname),
+                    'graderaw' => $graderawstr,
+                    'grademax' => $grademaxstr,
+                    'percent' => $percent,
+                    'lettergrade' => $lettergrade,
+                    'gradeclass' => $gradeclass,
+                    'gradebadgeclass' => $gradebadgeclass,
+                ];
+                $data->studentgrades[] = $gradeentry;
+                $coursegradesbyid[(int)$g->courseid] = $gradeentry;
+
+                $totalpercentage += $percent;
+                $gradecount++;
+            }
+            $data->hasstudentgrades = !empty($data->studentgrades);
+            $data->studentoverall = $gradecount > 0 ? round($totalpercentage / $gradecount) : null;
+            $data->hasoverall = ($data->studentoverall !== null);
+
+            $rawcourses = enrol_get_users_courses(
+                $this->targetuserid,
+                false, // Include all courses user has been enrolled in (including expired)
+                'id, fullname, shortname, summary, visible, category, startdate, enddate, enablecompletion'
+            );
+            $studentcourses = [];
+            foreach ($rawcourses as $cid => $cobj) {
+                if (!$cobj->visible) {
+                    $ccontext = \context_course::instance($cobj->id, IGNORE_MISSING);
+                    if ($ccontext && !has_capability('moodle/course:viewhiddencourses', $ccontext, $this->targetuserid)) {
+                        continue;
+                    }
+                }
+                $studentcourses[$cid] = $cobj;
+            }
+
             $data->studentcourses = [];
+            $data->studentexpiredcourses = [];
+
+            // Check setting for showing course expiration and alerts.
+            $showexpirysetting = \get_config('local_smartdashboard', 'showcourseexpiry');
+            $showcourseexpiry = ($showexpirysetting === false || $showexpirysetting === null || $showexpirysetting == 1);
+
+            // Pre-fetch all enrolment instances, group memberships, submitted modules, and upcoming events across enrolled courses.
+            $courseenrolments = [];
+            $usergroupids = [0];
+            $submittedassigns = [];
+            $finishedquizzes = [];
+            $courseevents = [];
+            $useroverrideevents = [];
+            $now = time();
+
+            if (!empty($studentcourses)) {
+                $courseids = array_keys($studentcourses);
+                list($insql, $inparams) = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'cid');
+                $enrolsql = "SELECT ue.id, ue.enrolid, ue.timestart, ue.timeend, ue.status AS uestatus,
+                                   e.courseid, e.enrol, e.enrolperiod, e.expirythreshold, e.expirynotify, e.status AS estatus
+                              FROM {user_enrolments} ue
+                              JOIN {enrol} e ON e.id = ue.enrolid
+                             WHERE ue.userid = :userid
+                               AND e.courseid $insql";
+                $enrolparams = array_merge([
+                    'userid' => $this->targetuserid,
+                ], $inparams);
+                $enrolrecords = $DB->get_records_sql($enrolsql, $enrolparams);
+                foreach ($enrolrecords as $erec) {
+                    $courseenrolments[$erec->courseid][] = $erec;
+                }
+
+                // Student's group IDs for filtering group override calendar events.
+                $gmrecords = $DB->get_fieldset_select('groups_members', 'groupid', 'userid = :userid', ['userid' => $this->targetuserid]);
+                if (!empty($gmrecords)) {
+                    foreach ($gmrecords as $gid) {
+                        $usergroupids[] = (int)$gid;
+                    }
+                    $usergroupids = array_values(array_unique($usergroupids));
+                }
+
+                // Already-submitted assignments and finished quizzes (even when completion tracking is off).
+                try {
+                    $assignids = $DB->get_fieldset_sql(
+                        "SELECT DISTINCT s.assignment
+                           FROM {assign_submission} s
+                           JOIN {assign} a ON a.id = s.assignment
+                          WHERE s.userid = :userid AND s.status = 'submitted' AND a.course $insql",
+                        array_merge(['userid' => $this->targetuserid], $inparams)
+                    );
+                    foreach ($assignids as $aid) {
+                        $submittedassigns[(int)$aid] = true;
+                    }
+                } catch (\Exception $e) {
+                    // Ignore if mod_assign is unavailable.
+                }
+
+                try {
+                    $quizids = $DB->get_fieldset_sql(
+                        "SELECT DISTINCT qa.quiz
+                           FROM {quiz_attempts} qa
+                           JOIN {quiz} q ON q.id = qa.quiz
+                          WHERE qa.userid = :userid AND qa.state = 'finished' AND q.course $insql",
+                        array_merge(['userid' => $this->targetuserid], $inparams)
+                    );
+                    foreach ($quizids as $qid) {
+                        $finishedquizzes[(int)$qid] = true;
+                    }
+                } catch (\Exception $e) {
+                    // Ignore if mod_quiz is unavailable.
+                }
+
+                // Batch-fetch all upcoming course due events in a single query.
+                list($evcinsql, $evcinparams) = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'evcid');
+                $eventsql = "SELECT e.id, e.name, e.timestart, e.courseid, e.modulename, e.instance,
+                                    e.eventtype, e.groupid, e.userid, e.visible
+                               FROM {event} e
+                              WHERE e.timestart > :now
+                                AND e.visible = 1
+                                AND e.eventtype IN ('due', 'close', 'expectcompletionon')
+                                AND (e.courseid $evcinsql OR (e.courseid = 0 AND e.userid = :evuserid1))
+                                AND e.userid IN (0, :evuserid2)
+                           ORDER BY e.timestart ASC, e.id ASC";
+                $evparams = array_merge([
+                    'now' => $now,
+                    'evuserid1' => $this->targetuserid,
+                    'evuserid2' => $this->targetuserid,
+                ], $evcinparams);
+                $allevents = $DB->get_records_sql($eventsql, $evparams);
+                foreach ($allevents as $ev) {
+                    if ((int)$ev->courseid > 0) {
+                        $courseevents[(int)$ev->courseid][] = $ev;
+                    } else {
+                        $useroverrideevents[] = $ev;
+                    }
+                }
+            }
+
+            $expiringcourses = [];
 
             foreach ($studentcourses as $sc) {
                 $coursecontext = \context_course::instance($sc->id);
+                $modinfo = get_fast_modinfo($sc, $this->targetuserid);
 
-                // Ensure completionlib is loaded before instantiating completion_info
-                global $CFG;
-                require_once($CFG->libdir . '/completionlib.php');
-
-                // Get course completion info.
-                $completioninfo = new \completion_info(get_course($sc->id));
+                // Get course completion info & compute dual progress (Activities + Sections).
+                $completioninfo = new \completion_info($sc);
+                $completionenabled = (bool)$completioninfo->is_enabled();
                 $progresspercent = null;
+                $completedactivities = 0;
+                $totalactivities = 0;
+                $hassectionprogress = false;
+                $sectionprogresspercent = 0;
+                $completedsections = 0;
+                $totalsections = 0;
+                $completedcmids = [];
+                $wholecoursecached = false;
 
-                if ($completioninfo->is_enabled()) {
-                    $progresspercent = \core_completion\progress::get_course_progress_percentage(
-                        get_course($sc->id),
-                        $this->targetuserid
-                    );
-                    $progresspercent = $progresspercent !== null ? floor($progresspercent) : 0;
+                if ($completionenabled) {
+                    $sectioninfos = $modinfo->get_section_info_all();
+                    $sectionsmap = $modinfo->get_sections();
+
+                    foreach ($sectioninfos as $secnum => $secinfo) {
+                        if (!$secinfo->visible) {
+                            continue;
+                        }
+                        if (empty($sectionsmap[$secnum])) {
+                            continue;
+                        }
+
+                        $sectracked = 0;
+                        $seccompleted = 0;
+
+                        foreach ($sectionsmap[$secnum] as $cmid) {
+                            if (empty($modinfo->cms[$cmid])) {
+                                continue;
+                            }
+                            $cm = $modinfo->cms[$cmid];
+                            if (!$cm->visible || !empty($cm->deletioninprogress)) {
+                                continue;
+                            }
+                            if ($completioninfo->is_enabled($cm) == COMPLETION_TRACKING_NONE) {
+                                continue;
+                            }
+
+                            $sectracked++;
+                            $totalactivities++;
+
+                            $cdata = $completioninfo->get_data($cm, !$wholecoursecached, $this->targetuserid);
+                            $wholecoursecached = true;
+                            $iscomplete = !empty($cdata) && (
+                                $cdata->completionstate == COMPLETION_COMPLETE ||
+                                $cdata->completionstate == COMPLETION_COMPLETE_PASS
+                            );
+                            if ($iscomplete) {
+                                $seccompleted++;
+                                $completedactivities++;
+                                $completedcmids[(int)$cm->id] = true;
+                            }
+                        }
+
+                        if ($sectracked > 0) {
+                            $totalsections++;
+                            if ($seccompleted === $sectracked) {
+                                $completedsections++;
+                            }
+                        }
+                    }
+
+                    if ($totalactivities > 0) {
+                        $progresspercent = (int)floor(($completedactivities / $totalactivities) * 100);
+                    } else {
+                        $rawpct = \core_completion\progress::get_course_progress_percentage($sc, $this->targetuserid);
+                        $progresspercent = $rawpct !== null ? (int)floor($rawpct) : 0;
+                    }
+
+                    $hassectionprogress = true;
+                    if ($totalsections > 0) {
+                        $sectionprogresspercent = (int)floor(($completedsections / $totalsections) * 100);
+                    } else {
+                        $sectionprogresspercent = $progresspercent ?? 0;
+                    }
                 }
 
-                // Get course image.
+                // Get course image (pass null for itemid on course overviewfiles so Moodle pluginfile serves it).
                 $imageurl = '';
+                $hascustomimage = false;
                 $fs = \get_file_storage();
                 $files = $fs->get_area_files(
                     $coursecontext->id,
@@ -693,15 +983,23 @@ class dashboard implements renderable, templatable
                             $file->get_contextid(),
                             $file->get_component(),
                             $file->get_filearea(),
-                            $file->get_itemid(),
+                            null,
                             $file->get_filepath(),
                             $file->get_filename()
                         )->out(false);
+                        $hascustomimage = true;
                         break;
                     }
                 }
+                if (empty($imageurl)) {
+                    if (method_exists($OUTPUT, 'get_generated_image_for_id')) {
+                        $imageurl = $OUTPUT->get_generated_image_for_id($sc->id);
+                    } else {
+                        $imageurl = $OUTPUT->image_url('i/course')->out(false);
+                    }
+                }
 
-                // Progress bar color class.
+                // Progress bar color classes (Activities & Sections).
                 $progressclass = 'bg-danger';
                 $progresstextclass = 'text-danger';
                 if ($progresspercent !== null && $progresspercent >= 70) {
@@ -712,44 +1010,307 @@ class dashboard implements renderable, templatable
                     $progresstextclass = 'text-warning';
                 }
 
-                // Get next deadline for this specific course.
-                $now = time();
-                $nextdeadline = $DB->get_record_sql("
-                    SELECT id, name, timestart 
-                      FROM {event} 
-                     WHERE courseid = :courseid 
-                       AND timestart > :now 
-                       AND eventtype IN ('due', 'close', 'expectcompletionon')
-                  ORDER BY timestart ASC", ['courseid' => $sc->id, 'now' => $now], IGNORE_MULTIPLE);
-
-                $nextduetext = '';
-                if ($nextdeadline) {
-                    $daysuntil = ceil(($nextdeadline->timestart - $now) / DAYSECS);
-                    if ($daysuntil == 0) {
-                        $nextduetext = \get_string('due_today', 'local_smartdashboard');
-                    } else {
-                        $nextduetext = $daysuntil . ' days left';
-                    }
-                    $nextduetext = format_string($nextdeadline->name) . ' - ' . $nextduetext;
+                $sectionprogressclass = 'bg-danger';
+                $sectionprogresstextclass = 'text-danger';
+                if ($hassectionprogress && $sectionprogresspercent >= 70) {
+                    $sectionprogressclass = 'bg-success';
+                    $sectionprogresstextclass = 'text-success';
+                } else if ($hassectionprogress && $sectionprogresspercent >= 40) {
+                    $sectionprogressclass = 'bg-warning';
+                    $sectionprogresstextclass = 'text-warning';
                 }
 
-                $data->studentcourses[] = [
+                // Resolve upcoming incomplete deadlines for this course.
+                $rawcourseevs = array_merge($courseevents[(int)$sc->id] ?? [], $useroverrideevents);
+                $besteventsbykey = [];
+
+                foreach ($rawcourseevs as $ev) {
+                    if (!empty($ev->groupid) && !in_array((int)$ev->groupid, $usergroupids, true)) {
+                        continue;
+                    }
+
+                    $activityurl = '';
+                    if (!empty($ev->modulename) && !empty($ev->instance)) {
+                        if (empty($modinfo->instances[$ev->modulename][$ev->instance])) {
+                            continue;
+                        }
+                        $cm = $modinfo->instances[$ev->modulename][$ev->instance];
+                        if (!$cm->visible || !empty($cm->deletioninprogress)) {
+                            continue;
+                        }
+
+                        // Skip activities the student has already completed or submitted.
+                        if (!empty($completedcmids[(int)$cm->id])) {
+                            continue;
+                        }
+                        if ($completionenabled && $completioninfo->is_enabled($cm) != COMPLETION_TRACKING_NONE) {
+                            $cdata = $completioninfo->get_data($cm, !$wholecoursecached, $this->targetuserid);
+                            $wholecoursecached = true;
+                            if (!empty($cdata) && (
+                                $cdata->completionstate == COMPLETION_COMPLETE ||
+                                $cdata->completionstate == COMPLETION_COMPLETE_PASS
+                            )) {
+                                continue;
+                            }
+                        }
+                        if ($ev->modulename === 'assign' && !empty($submittedassigns[(int)$ev->instance])) {
+                            continue;
+                        }
+                        if ($ev->modulename === 'quiz' && !empty($finishedquizzes[(int)$ev->instance])) {
+                            continue;
+                        }
+
+                        if (!empty($cm->url)) {
+                            $activityurl = $cm->url->out(false);
+                        } else {
+                            $activityurl = (new moodle_url('/mod/' . $ev->modulename . '/view.php', ['id' => $cm->id]))->out(false);
+                        }
+                        $dedupkey = $ev->modulename . ':' . (int)$ev->instance;
+                    } else {
+                        if ((int)$ev->courseid !== (int)$sc->id) {
+                            continue;
+                        }
+                        $dedupkey = 'ev:' . (int)$ev->id;
+                    }
+
+                    // Priority: user override (2) > group override (1) > course default (0).
+                    $priority = ((int)$ev->userid === (int)$this->targetuserid) ? 2 : (!empty($ev->groupid) ? 1 : 0);
+                    if (!isset($besteventsbykey[$dedupkey]) || $priority > $besteventsbykey[$dedupkey]['priority']) {
+                        $besteventsbykey[$dedupkey] = [
+                            'ev' => $ev,
+                            'priority' => $priority,
+                            'activityurl' => $activityurl,
+                        ];
+                    }
+                }
+
+                // Sort deduplicated upcoming events chronologically.
+                $validcourseevents = array_values($besteventsbykey);
+                usort($validcourseevents, function($a, $b) {
+                    return ((int)$a['ev']->timestart <=> (int)$b['ev']->timestart);
+                });
+
+                // 7-day priority window: show events in the next 7 days first; if none, fall back to later upcoming events.
+                $seven_days_ahead = $now + (7 * DAYSECS);
+                $within7days = [];
+                $beyond7days = [];
+                foreach ($validcourseevents as $item) {
+                    if ((int)$item['ev']->timestart <= $seven_days_ahead) {
+                        $within7days[] = $item;
+                    } else {
+                        $beyond7days[] = $item;
+                    }
+                }
+                $selectedevents = !empty($within7days) ? $within7days : $beyond7days;
+                $selectedevents = array_slice($selectedevents, 0, 50);
+
+                $duedates = [];
+                $nextduetext = '';
+                foreach ($selectedevents as $idx => $item) {
+                    $ev = $item['ev'];
+                    $daysuntil = (int)ceil(($ev->timestart - $now) / DAYSECS);
+                    $formatteddate = userdate($ev->timestart, \get_string('strftimedateshort', 'langconfig'));
+
+                    if ($daysuntil <= 0) {
+                        $urgencyclass = 'danger';
+                        $countdownlabel = \get_string('due_today', 'local_smartdashboard');
+                    } else if ($daysuntil === 1) {
+                        $urgencyclass = 'danger';
+                        $countdownlabel = '1 day left';
+                    } else if ($daysuntil <= 3) {
+                        $urgencyclass = 'warning';
+                        $countdownlabel = \get_string('student_due_soon', 'local_smartdashboard', $daysuntil);
+                    } else {
+                        $urgencyclass = 'secondary';
+                        $countdownlabel = $daysuntil . ' days left';
+                    }
+
+                    $evname = format_string($ev->name);
+                    if ($idx === 0) {
+                        $nextduetext = $evname . ' - ' . $countdownlabel;
+                    }
+
+                    $ishidden = ($courseduelimit > 0 && $idx >= $courseduelimit);
+                    $duedates[] = [
+                        'index' => $idx,
+                        'name' => $evname,
+                        'formatteddate' => $formatteddate,
+                        'countdownlabel' => $countdownlabel,
+                        'urgencyclass' => $urgencyclass,
+                        'isurgent' => ($daysuntil <= 1),
+                        'activityurl' => $item['activityurl'],
+                        'hasurl' => !empty($item['activityurl']),
+                        'ishidden' => $ishidden,
+                    ];
+                }
+
+                $totaldues = count($duedates);
+                $visibledues = ($courseduelimit > 0) ? min($totaldues, $courseduelimit) : $totaldues;
+                $moreduedatescount = max(0, $totaldues - $visibledues);
+                $hasmoreduedates = ($moreduedatescount > 0);
+
+                // Course grade lookup.
+                $cgrade = $coursegradesbyid[(int)$sc->id] ?? null;
+
+                // Course expiry & enrollment end date calculation.
+                $hasactiveenrolment = false;
+                $hasunlimited = false;
+                $maxenrolend = null;
+                $threshold = 14 * DAYSECS; // Default fallback to 14 days.
+
+                if (!empty($courseenrolments[$sc->id])) {
+                    foreach ($courseenrolments[$sc->id] as $ue) {
+                        $isenrolactive = ((int)$ue->uestatus === 0 && (int)$ue->estatus === 0);
+                        $ueend = (int)$ue->timeend;
+                        if ($ueend == 0 && !empty($ue->enrolperiod) && !empty($ue->timestart)) {
+                            $ueend = (int)$ue->timestart + (int)$ue->enrolperiod;
+                        }
+
+                        if (!empty($ue->expirythreshold) && (int)$ue->expirythreshold > 0) {
+                            $threshold = max($threshold, (int)$ue->expirythreshold);
+                        }
+
+                        if ($isenrolactive) {
+                            if ($ueend == 0) {
+                                $hasunlimited = true;
+                                $hasactiveenrolment = true;
+                            } else if ($ueend > $now) {
+                                $hasactiveenrolment = true;
+                                if ($maxenrolend === null || $ueend > $maxenrolend) {
+                                    $maxenrolend = $ueend;
+                                }
+                            } else {
+                                if ($maxenrolend === null || $ueend > $maxenrolend) {
+                                    $maxenrolend = $ueend;
+                                }
+                            }
+                        } else {
+                            if ($maxenrolend === null || ($ueend > 0 && $ueend > $maxenrolend)) {
+                                $maxenrolend = $ueend;
+                            }
+                        }
+                    }
+                }
+
+                // Check if course itself has ended.
+                $iscourseended = (!empty($sc->enddate) && (int)$sc->enddate > 0 && (int)$sc->enddate <= $now);
+
+                // Course is expired if course ended, or user has no currently active enrolment.
+                $isexpired = ($iscourseended || !$hasactiveenrolment);
+
+                $effectiveend = null;
+                if (!$hasunlimited && $maxenrolend !== null) {
+                    $effectiveend = $maxenrolend;
+                }
+
+                // Check course enddate.
+                if (!empty($sc->enddate) && (int)$sc->enddate > 0) {
+                    $courseend = (int)$sc->enddate;
+                    if ($effectiveend === null) {
+                        $effectiveend = $courseend;
+                    } else {
+                        $effectiveend = min($effectiveend, $courseend);
+                    }
+                }
+
+                $hasenddate = false;
+                $enddateformatted = '';
+                $enddatetext = '';
+                $daysleft = null;
+                $dayslefttext = '';
+                $isnearexpiry = false;
+
+                if ($showcourseexpiry && $effectiveend !== null && $effectiveend > 0) {
+                    $hasenddate = true;
+                    $enddateformatted = userdate($effectiveend, \get_string('strftimedate', 'langconfig'));
+                    $diff = $effectiveend - $now;
+                    $daysleft = ceil($diff / DAYSECS);
+                    $isnearexpiry = (!$isexpired && $diff > 0 && $diff <= $threshold);
+
+                    if ($isexpired) {
+                        $enddatetext = \get_string('course_expired_on', 'local_smartdashboard', $enddateformatted);
+                        $dayslefttext = '';
+                    } else if ($daysleft == 0) {
+                        $enddatetext = \get_string('course_ends_today', 'local_smartdashboard', $enddateformatted);
+                        $dayslefttext = \get_string('due_today', 'local_smartdashboard');
+                    } else if ($daysleft == 1) {
+                        $enddatetext = \get_string('course_ends_one_day', 'local_smartdashboard', $enddateformatted);
+                        $dayslefttext = '1 day left';
+                    } else {
+                        $a = (object)[
+                            'date' => $enddateformatted,
+                            'days' => $daysleft,
+                        ];
+                        $enddatetext = \get_string('course_ends_countdown', 'local_smartdashboard', $a);
+                        $dayslefttext = $daysleft . ' days left';
+                    }
+                }
+
+                $courseitem = [
                     'id' => $sc->id,
                     'fullname' => format_string($sc->fullname),
                     'shortname' => format_string($sc->shortname),
                     'viewurl' => (new moodle_url('/course/view.php', ['id' => $sc->id]))->out(false),
+                    'imageurl' => $imageurl,
+                    'hascustomimage' => $hascustomimage,
                     'hasprogress' => ($progresspercent !== null),
                     'progresspercent' => $progresspercent ?? 0,
+                    'completedactivities' => $completedactivities,
+                    'totalactivities' => $totalactivities,
+                    'hasactivitycounts' => ($totalactivities > 0),
                     'progressclass' => $progressclass,
                     'progresstextclass' => $progresstextclass,
+                    'hassectionprogress' => $hassectionprogress,
+                    'sectionprogresspercent' => $sectionprogresspercent,
+                    'completedsections' => $completedsections,
+                    'totalsections' => $totalsections,
+                    'hassectioncounts' => ($totalsections > 0),
+                    'sectionprogressclass' => $sectionprogressclass,
+                    'sectionprogresstextclass' => $sectionprogresstextclass,
                     'nextduetext' => $nextduetext,
                     'hasnextdue' => !empty($nextduetext),
+                    'hasduedates' => !empty($duedates),
+                    'duedates' => $duedates,
+                    'totalduedates' => $totaldues,
+                    'hasmoreduedates' => $hasmoreduedates,
+                    'moreduedatescount' => $moreduedatescount,
+                    'hasgrade' => ($cgrade !== null),
+                    'graderaw' => $cgrade['graderaw'] ?? '',
+                    'grademax' => $cgrade['grademax'] ?? '',
+                    'gradepercent' => $cgrade['percent'] ?? 0,
+                    'lettergrade' => $cgrade['lettergrade'] ?? '',
+                    'gradeclass' => $cgrade['gradeclass'] ?? 'text-muted',
+                    'gradebadgeclass' => $cgrade['gradebadgeclass'] ?? 'bg-secondary text-secondary border-secondary',
+                    'hasenddate' => $hasenddate,
+                    'enddateformatted' => $enddateformatted,
+                    'enddatetext' => $enddatetext,
+                    'daysleft' => $daysleft,
+                    'dayslefttext' => $dayslefttext,
+                    'isnearexpiry' => $isnearexpiry,
+                    'isexpired' => $isexpired,
                 ];
+
+                if ($isexpired) {
+                    $data->studentexpiredcourses[] = $courseitem;
+                } else {
+                    $data->studentcourses[] = $courseitem;
+                    if ($isnearexpiry) {
+                        $expiringcourses[] = $courseitem;
+                    }
+                }
             }
             $data->hasstudentcourses = !empty($data->studentcourses);
+            $data->studentcoursescount = count($data->studentcourses);
+            $data->hasstudentexpiredcourses = !empty($data->studentexpiredcourses);
+            $data->studentexpiredcoursescount = count($data->studentexpiredcourses);
+            $data->hasanystudentcourses = ($data->hasstudentcourses || $data->hasstudentexpiredcourses);
+
+            $data->hasexpiringcourses = !empty($expiringcourses);
+            $data->expiringcourses = $expiringcourses;
+            $data->expiringcoursescount = count($expiringcourses);
 
             // If no enrolled courses, fetch site categories and top courses as a simple catalog if enabled in settings.
-            if (!$data->hasstudentcourses) {
+            if (!$data->hasanystudentcourses) {
                 $showcatalogsetting = \get_config('local_smartdashboard', 'showsitecatalog');
                 $showsitecatalog = ($showcatalogsetting === false || $showcatalogsetting === null || $showcatalogsetting == 1);
 
@@ -891,7 +1452,7 @@ class dashboard implements renderable, templatable
                             $popupcontent = \format_text($course->summary, \FORMAT_HTML, ['context' => $coursecontext]);
                         }
 
-                        $tsql = "SELECT u.*
+                        $tsql = "SELECT DISTINCT u.*
                                 FROM {user} u
                                 JOIN {role_assignments} ra ON ra.userid = u.id
                                 JOIN {role} r ON r.id = ra.roleid
@@ -919,7 +1480,7 @@ class dashboard implements renderable, templatable
                         $programids = [];
                         if ($DB->get_manager()->table_exists('tool_muprog_program') && $DB->get_manager()->table_exists('tool_muprog_item')) {
                             try {
-                                $psql = "SELECT p.id, p.fullname FROM {tool_muprog_program} p
+                                $psql = "SELECT DISTINCT p.id, p.fullname FROM {tool_muprog_program} p
                                          JOIN {tool_muprog_item} pi ON pi.programid = p.id
                                          WHERE pi.type = 'course' AND pi.courseid = :courseid AND p.archived = 0";
                                 if ($course_programs = $DB->get_records_sql($psql, ['courseid' => $course->id])) {
@@ -986,15 +1547,24 @@ class dashboard implements renderable, templatable
                            c.shortname AS courseshortname, c.fullname AS coursefullname
                       FROM {event} e
                       JOIN {course} c ON c.id = e.courseid
-                      JOIN {enrol} en ON en.courseid = c.id
-                      JOIN {user_enrolments} ue ON ue.enrolid = en.id
-                     WHERE ue.userid = :userid
+                     WHERE EXISTS (
+                           SELECT 1
+                             FROM {enrol} en
+                             JOIN {user_enrolments} ue ON ue.enrolid = en.id
+                            WHERE en.courseid = c.id
+                              AND ue.userid = :userid
+                              AND ue.status = 0
+                              AND en.status = 0
+                           )
+                       AND e.visible = 1
+                       AND (e.userid = 0 OR e.userid = :evuserid)
                        AND e.timestart >= :startofday
                        AND e.timestart < :twoweeks
                        AND e.eventtype IN ('due', 'close', 'expectcompletionon')
                   ORDER BY e.timestart ASC";
             $events = $DB->get_records_sql($sql, [
                 'userid' => $this->targetuserid,
+                'evuserid' => $this->targetuserid,
                 'startofday' => $startofday,
                 'twoweeks' => $twoweeks,
             ], 0, 7);
@@ -1027,73 +1597,7 @@ class dashboard implements renderable, templatable
             }
             $data->hasstudentdeadlines = !empty($data->studentdeadlines);
 
-            // --- Student Overview: My Grades ---
-            $sql = "SELECT gi.courseid, c.shortname AS courseshortname, c.fullname AS coursefullname,
-                           gg.finalgrade, gi.grademax, gi.grademin
-                      FROM {grade_grades} gg
-                      JOIN {grade_items} gi ON gi.id = gg.itemid
-                      JOIN {course} c ON c.id = gi.courseid
-                     WHERE gg.userid = :userid
-                       AND gi.itemtype = 'course'
-                       AND gg.finalgrade IS NOT NULL
-                       AND gi.hidden = 0
-                       AND gg.hidden = 0
-                       AND gi.grademax > 0
-                  ORDER BY c.fullname ASC";
-            $grades = $DB->get_records_sql($sql, ['userid' => $this->targetuserid]);
-
-            $data->studentgrades = [];
-            $totalpercentage = 0;
-            $gradecount = 0;
-            $failing_courses = 0;
-
-            foreach ($grades as $g) {
-                $percent = round(($g->finalgrade / $g->grademax) * 100);
-                $gradeclass = 'text-danger';
-                $lettergrade = 'F';
-
-                if ($percent >= 90) {
-                    $gradeclass = 'text-success';
-                    $lettergrade = 'A';
-                } else if ($percent >= 85) {
-                    $gradeclass = 'text-success';
-                    $lettergrade = 'A-';
-                } else if ($percent >= 80) {
-                    $gradeclass = 'text-primary';
-                    $lettergrade = 'B+';
-                } else if ($percent >= 75) {
-                    $gradeclass = 'text-primary';
-                    $lettergrade = 'B';
-                } else if ($percent >= 70) {
-                    $gradeclass = 'text-primary';
-                    $lettergrade = 'B-';
-                } else if ($percent >= 65) {
-                    $gradeclass = 'text-warning';
-                    $lettergrade = 'C+';
-                } else if ($percent >= 60) {
-                    $gradeclass = 'text-warning';
-                    $lettergrade = 'C';
-                } else if ($percent >= 50) {
-                    $gradeclass = 'text-warning';
-                    $lettergrade = 'D';
-                } else {
-                    $failing_courses++;
-                }
-
-                $data->studentgrades[] = [
-                    'coursename' => format_string($g->courseshortname),
-                    'coursefullname' => format_string($g->coursefullname),
-                    'percent' => $percent,
-                    'lettergrade' => $lettergrade,
-                    'gradeclass' => $gradeclass,
-                ];
-
-                $totalpercentage += $percent;
-                $gradecount++;
-            }
-            $data->hasstudentgrades = !empty($data->studentgrades);
-            $data->studentoverall = $gradecount > 0 ? round($totalpercentage / $gradecount) : null;
-            $data->hasoverall = ($data->studentoverall !== null);
+            // --- Student Overview: My Grades (pre-fetched above with course cards) ---
 
             // --- Student Overview: Recent Feedback ---
             $sql = "SELECT gg.id, gg.finalgrade, gg.feedback, gg.timemodified,
@@ -1191,6 +1695,8 @@ class dashboard implements renderable, templatable
         }
 
         $data->studentstreak = $streak_count;
+        $data->studentstreaklabel = \get_string('day_streak', 'local_smartdashboard', $streak_count);
+        $data->studentstreaktooltip = \get_string('consecutive_days_active', 'local_smartdashboard', $streak_count);
 
         // Generate 7-day heatmap data using actual Moodle log data
         global $DB;
@@ -1274,11 +1780,16 @@ class dashboard implements renderable, templatable
             ];
         }
         $data->studenttotalinteractions = $total_interactions;
+        $data->studentactionslabel = \get_string('actions_count', 'local_smartdashboard', $total_interactions);
 
         // Ensure studentkpicourses and overall are set for non-students
         if (!isset($data->studentkpicourses)) {
             $data->studentkpicourses = $this->totalenrollments ?? 0;
         }
+
+        // Header summary metric cards visibility (Grade Avg, Active Courses, Streak).
+        $showmetricsconfig = \get_config('local_smartdashboard', 'showheadermetrics');
+        $data->showheadermetrics = ($showmetricsconfig === false || $showmetricsconfig === '' || !empty($showmetricsconfig));
 
         // --- Gamification (Badges) for all users ---
         global $CFG;
@@ -1479,8 +1990,35 @@ class dashboard implements renderable, templatable
             $data->showprogress = false;
             $data->showgrading = false;
             $data->showanalytics = false;
-            $data->showsettings = false;
+            $data->showsettings = true;
             $data->showgradedetails = true;
+        }
+
+        $systemctx = \context_system::instance();
+        $data->showadminsettings = ($this->isprivileged || \has_capability('moodle/site:config', $systemctx) || is_siteadmin());
+        $data->showstudentpreferences = true;
+        if (!isset($data->courseduelimit)) {
+            $viewerprefid = !empty($USER->id) ? (int)$USER->id : $this->targetuserid;
+            $preflimit = (int)get_user_preferences('local_smartdashboard_course_due_limit', 5, $viewerprefid);
+            if ($preflimit < 0) {
+                $preflimit = 5;
+            } else if ($preflimit > 50) {
+                $preflimit = 50;
+            }
+            $data->courseduelimit = ($preflimit > 0) ? $preflimit : 5;
+            $data->isduelimitall = ($preflimit === 0);
+        }
+        $data->showsettings = ($data->showstudentpreferences || $data->showadminsettings);
+
+        // Student sidebar widget sections (Upcoming Deadlines, Grades Summary, Study Activity).
+        $data->showstudentwidgets = (!empty($data->isstudent) && !empty($data->hasanystudentcourses));
+
+        // Hide Today's Agenda if mod_adaptiveplan is not installed or not enabled.
+        $pluginman = \core_plugin_manager::instance();
+        $adaptiveplaninfo = $pluginman->get_plugin_info('mod_adaptiveplan');
+        $hasadaptiveplan = ($adaptiveplaninfo && $adaptiveplaninfo->is_installed_and_upgraded() && $adaptiveplaninfo->is_enabled() !== false);
+        if (!$hasadaptiveplan) {
+            $data->showagenda = false;
         }
 
         // Payments and Magic reports are exclusive to Smart Dashboard Pro.

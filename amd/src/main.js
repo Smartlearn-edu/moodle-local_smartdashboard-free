@@ -377,6 +377,30 @@ define(['jquery'], function($) {
                         displayLbl.innerText = lbl;
                     }
                 }
+
+                // Handle due dates "See more / Show less" toggle inside student course cards
+                var dueToggle = e.target.closest('.sd-toggle-due-dates');
+                if (dueToggle) {
+                    e.preventDefault();
+                    var $btn = $(dueToggle);
+                    var $wrap = $btn.closest('.sd-course-duedates');
+                    var isExpanded = $btn.attr('data-expanded') === '1';
+                    var moreCount = parseInt($btn.attr('data-more-count') || '0', 10);
+                    var seeMoreLabel = $btn.attr('data-see-more-label') || 'See more';
+                    var showLessLabel = $btn.attr('data-show-less-label') || 'Show less';
+
+                    if (isExpanded) {
+                        $wrap.find('.sd-duedate-extra').addClass('d-none');
+                        $btn.attr('data-expanded', '0');
+                        $btn.find('.sd-toggle-due-icon').removeClass('fa-chevron-up').addClass('fa-chevron-down');
+                        $btn.find('.sd-toggle-due-text').text(seeMoreLabel + ' (' + moreCount + ')');
+                    } else {
+                        $wrap.find('.sd-duedate-extra').removeClass('d-none');
+                        $btn.attr('data-expanded', '1');
+                        $btn.find('.sd-toggle-due-icon').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+                        $btn.find('.sd-toggle-due-text').text(showLessLabel);
+                    }
+                }
             }, true);
 
             // --- Debounced resize handler (150ms) for Chart.js ---

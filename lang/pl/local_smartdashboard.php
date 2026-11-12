@@ -379,3 +379,29 @@ $string['aicooldowndesc'] = 'Minimalny czas w minutach między żądaniami anali
 // Reset Information
 $string['resetcolorsheading'] = 'Zresetuj kolory';
 $string['resetcolorsdesc'] = 'Aby przywrócić domyślne wartości wszystkich kolorów, wyczyść każde pole koloru i zapisz ustawienia. Wtyczka automatycznie zastosuje domyślny schemat kolorów.';
+
+// Student sidebar widget sections.
+$string['grades_summary'] = 'Podsumowanie ocen';
+$string['study_activity'] = 'Aktywność edukacyjna';
+$string['past_7_days_actions'] = 'Ostatnie 7 dni (Działania edukacyjne)';
+$string['actions_count'] = '{$a} działań';
+$string['day_streak'] = 'Seria {$a} dni';
+$string['consecutive_days_active'] = '{$a} kolejnych dni aktywności';
+
+
+// Student Course Cards & Preferences.
+$string['student_course_grade'] = 'Ocena z kursu';
+$string['student_no_grade_yet'] = 'Brak oceny';
+$string['student_progress_activities'] = 'Aktywności';
+$string['student_progress_sections'] = 'Sekcje';
+$string['student_see_more_dates'] = 'Pokaż więcej';
+$string['student_show_less_dates'] = 'Pokaż mniej';
+$string['student_no_upcoming_deadlines'] = 'Brak nadchodzących terminów';
+$string['student_preferences_heading'] = 'Preferencje';
+$string['student_preferences_desc'] = 'Dostosuj sposób wyświetlania kursów i nadchodzących terminów w panelu.';
+$string['pref_course_due_limit'] = 'Nadchodzące terminy na karcie kursu';
+$string['pref_course_due_limit_desc'] = 'Wybierz liczbę nadchodzących terminów wyświetlanych na każdej karcie kursu (1–50) lub zaznacz „Wszystkie”.';
+$string['pref_course_due_count_label'] = 'Liczba terminów:';
+$string['pref_course_due_all'] = 'Pokaż wszystkie nadchodzące terminy';
+$string['save_preferences'] = 'Zapisz preferencje';
+$string['privacy:metadata:preference:course_due_limit'] = 'Preferowana przez użytkownika liczba nadchodzących terminów na karcie kursu.';
