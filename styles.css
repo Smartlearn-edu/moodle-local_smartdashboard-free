@@ -30,6 +30,31 @@ body.path-local-smartdashboard header#page-header {
     height: 100%;
     min-height: 80vh;
     border-radius: 12px;
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+}
+
+.smartdashboard-sidebar .nav {
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-inline-start: 0;
+    margin: 0;
+}
+
+.smartdashboard-sidebar .collapse .nav {
+    padding-inline-start: 1rem;
+    margin-inline-start: 0;
+    box-sizing: border-box;
+}
+
+.smartdashboard-sidebar .nav-item {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .smartdashboard-sidebar .nav-link {
@@ -42,6 +67,11 @@ body.path-local-smartdashboard header#page-header {
     display: flex;
     align-items: center;
     white-space: nowrap;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .smartdashboard-sidebar .nav-link.active {
@@ -55,6 +85,13 @@ body.path-local-smartdashboard header#page-header {
     text-align: center;
     margin-right: 8px;
     opacity: 0.8;
+    flex-shrink: 0;
+}
+
+.smartdashboard-sidebar .nav-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* Responsive */
