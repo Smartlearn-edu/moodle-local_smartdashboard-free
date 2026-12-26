@@ -1,0 +1,105 @@
+{{!
+    @template local_smartdashboard/pro_page
+
+    Admin-only showcase page for Smart Dashboard Pro.
+
+    Example context (json):
+    { "prourl": "https://smartlearn.education/plugins/smartdashboard?ref=plugin_promopage" }
+}}
+<div class="sd-pro-page mx-auto my-3">
+    <div class="sd-pro-card rounded-4 overflow-hidden shadow-sm">
+        <div class="sd-pro-hero position-relative p-4 p-md-5 text-white">
+            <div class="sd-pro-watermark" aria-hidden="true">
+                <i class="fa fa-line-chart"></i>
+            </div>
+            <div class="position-relative">
+                <h3 class="fw-bold text-white mb-2">{{#str}}pro_hero_title, local_smartdashboard{{/str}}</h3>
+                <p class="sd-pro-subtitle mb-4">{{#str}}pro_hero_subtitle, local_smartdashboard{{/str}}</p>
+                <a href="{{prourl}}" target="_blank" rel="noopener noreferrer" class="btn btn-light fw-semibold px-4">
+                    {{#str}}pro_cta_primary, local_smartdashboard{{/str}}
+                </a>
+            </div>
+        </div>
+
+        <div class="sd-pro-body p-4 p-md-5">
+            <section class="sd-pro-section pb-4 mb-4">
+                <div class="sd-pro-eyebrow text-uppercase fw-bold small mb-1">{{#str}}pro_cat_retention_eyebrow, local_smartdashboard{{/str}}</div>
+                <h4 class="fw-bold mb-3">{{#str}}pro_cat_retention_title, local_smartdashboard{{/str}}</h4>
+                <ul class="sd-pro-list mb-0 ps-3">
+                    <li class="mb-2">
+                        <strong>{{#str}}pro_feat_risk_title, local_smartdashboard{{/str}}</strong>
+                        {{#str}}pro_feat_risk_desc, local_smartdashboard{{/str}}
+                    </li>
+                    <li>
+                        <strong>{{#str}}pro_feat_n8n_title, local_smartdashboard{{/str}}</strong>
+                        {{#str}}pro_feat_n8n_desc, local_smartdashboard{{/str}}
+                    </li>
+                </ul>
+            </section>
+
+            <section class="sd-pro-section pb-4 mb-4">
+                <div class="sd-pro-eyebrow text-uppercase fw-bold small mb-1">{{#str}}pro_cat_quality_eyebrow, local_smartdashboard{{/str}}</div>
+                <h4 class="fw-bold mb-3">{{#str}}pro_cat_quality_title, local_smartdashboard{{/str}}</h4>
+                <ul class="sd-pro-list mb-0 ps-3">
+                    <li class="mb-2">
+                        <strong>{{#str}}pro_feat_tperf_title, local_smartdashboard{{/str}}</strong>
+                        {{#str}}pro_feat_tperf_desc, local_smartdashboard{{/str}}
+                    </li>
+                    <li>
+                        <strong>{{#str}}pro_feat_sla_title, local_smartdashboard{{/str}}</strong>
+                        {{#str}}pro_feat_sla_desc, local_smartdashboard{{/str}}
+                    </li>
+                </ul>
+            </section>
+
+            <section class="sd-pro-section pb-4 mb-4">
+                <div class="sd-pro-eyebrow text-uppercase fw-bold small mb-1">{{#str}}pro_cat_ai_eyebrow, local_smartdashboard{{/str}}</div>
+                <h4 class="fw-bold mb-3">{{#str}}pro_cat_ai_title, local_smartdashboard{{/str}}</h4>
+                <ul class="sd-pro-list mb-0 ps-3">
+                    <li class="mb-2">
+                        <strong>{{#str}}pro_feat_magic_title, local_smartdashboard{{/str}}</strong>
+                        {{#str}}pro_feat_magic_desc, local_smartdashboard{{/str}}
+                    </li>
+                    <li>
+                        <strong>{{#str}}pro_feat_aigrades_title, local_smartdashboard{{/str}}</strong>
+                        {{#str}}pro_feat_aigrades_desc, local_smartdashboard{{/str}}
+                    </li>
+                </ul>
+            </section>
+
+            <section class="sd-pro-section pb-4 mb-4">
+                <div class="sd-pro-eyebrow text-uppercase fw-bold small mb-1">{{#str}}pro_cat_ecosystem_eyebrow, local_smartdashboard{{/str}}</div>
+                <h4 class="fw-bold mb-3">{{#str}}pro_cat_ecosystem_title, local_smartdashboard{{/str}}</h4>
+                <ul class="sd-pro-list mb-0 ps-3">
+                    <li class="mb-2">
+                        <strong>{{#str}}pro_feat_payments_title, local_smartdashboard{{/str}}</strong>
+                        {{#str}}pro_feat_payments_desc, local_smartdashboard{{/str}}
+                    </li>
+                    <li class="mb-2">
+                        <strong>{{#str}}pro_feat_parent_title, local_smartdashboard{{/str}}</strong>
+                        {{#str}}pro_feat_parent_desc, local_smartdashboard{{/str}}
+                    </li>
+                    <li class="mb-2">
+                        <strong>{{#str}}pro_feat_sidebar_title, local_smartdashboard{{/str}}</strong>
+                        {{#str}}pro_feat_sidebar_desc, local_smartdashboard{{/str}}
+                    </li>
+                    <li>
+                        <strong>{{#str}}pro_feat_integrations_title, local_smartdashboard{{/str}}</strong>
+                        {{#str}}pro_feat_integrations_desc, local_smartdashboard{{/str}}
+                    </li>
+                </ul>
+            </section>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2">
+                <span class="sd-pro-andmore fst-italic">{{#str}}pro_and_more, local_smartdashboard{{/str}}</span>
+                <a href="{{prourl}}" target="_blank" rel="noopener noreferrer" class="btn btn-primary px-4">
+                    {{#str}}pro_cta_bottom, local_smartdashboard{{/str}}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <p class="sd-pro-credit text-center small mt-3 mb-0">
+        {{#str}}pro_credit, local_smartdashboard{{/str}}
+    </p>
+</div>

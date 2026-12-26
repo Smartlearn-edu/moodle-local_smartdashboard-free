@@ -1,0 +1,428 @@
+{{!
+    @template local_smartdashboard/sections/student_overview
+
+    Student overview section showing courses with progress, deadlines, and grades.
+
+    Example context (json):
+    {
+        "hasstudentcourses": true,
+        "studentcourses": [],
+        "hasstudentdeadlines": true,
+        "studentdeadlines": [],
+        "hasstudentgrades": true,
+        "studentgrades": [],
+        "hasoverall": true,
+        "studentoverall": 78
+    }
+}}
+{{#isparent}}
+{{#has_target_mentee}}
+
+<!-- Parent Pedagogical Analytics: KPI Cards -->
+<div class="row g-3 mb-4 animate__animated animate__fadeInDown">
+    <!-- At-Risk Alert -->
+    <div class="col-4">
+        <div class="card border {{#mentee_at_risk_critical}}border-danger{{/mentee_at_risk_critical}}{{#mentee_at_risk_warning}}border-warning{{/mentee_at_risk_warning}}{{#mentee_at_risk_good}}border-success{{/mentee_at_risk_good}} border-opacity-50 rounded-4 shadow-sm h-100">
+            <div class="card-body p-2 p-md-4 d-flex flex-column flex-md-row align-items-center">
+                <div class="rounded-circle {{#mentee_at_risk_critical}}bg-danger{{/mentee_at_risk_critical}}{{#mentee_at_risk_warning}}bg-warning{{/mentee_at_risk_warning}}{{#mentee_at_risk_good}}bg-success{{/mentee_at_risk_good}} bg-opacity-10 d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                    <i class="fa {{#mentee_at_risk_critical}}fa-exclamation-triangle text-danger{{/mentee_at_risk_critical}}{{#mentee_at_risk_warning}}fa-bell text-warning{{/mentee_at_risk_warning}}{{#mentee_at_risk_good}}fa-check-circle text-success{{/mentee_at_risk_good}} fa-lg"></i>
+                </div>
+                <div>
+                    <div class="text-muted small text-uppercase fw-bold mb-1">{{#str}}status_alert, local_smartdashboard{{/str}}</div>
+                    <div class="fs-5 fw-bold {{#mentee_at_risk_critical}}text-danger{{/mentee_at_risk_critical}}{{#mentee_at_risk_warning}}text-warning{{/mentee_at_risk_warning}}{{#mentee_at_risk_good}}text-success{{/mentee_at_risk_good}}">{{mentee_at_risk_reason}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Failing Courses -->
+    <div class="col-4">
+        <div class="card border border-secondary border-opacity-25 rounded-4 shadow-sm h-100">
+            <div class="card-body p-2 p-md-4 d-flex flex-column flex-md-row align-items-center">
+                <div class="rounded-circle bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                    <i class="fa fa-book text-secondary fa-lg"></i>
+                </div>
+                <div>
+                    <div class="text-muted small text-uppercase fw-bold mb-1">{{#str}}failing_courses, local_smartdashboard{{/str}}</div>
+                    <div class="fs-5 fw-bold text-dark">{{mentee_failing_courses}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Weekly Interactions -->
+    <div class="col-4">
+        <div class="card border border-info border-opacity-25 rounded-4 shadow-sm h-100">
+            <div class="card-body p-2 p-md-4 d-flex flex-column flex-md-row align-items-center">
+                <div class="rounded-circle bg-info bg-opacity-10 d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                    <i class="fa fa-mouse-pointer text-info fa-lg"></i>
+                </div>
+                <div>
+                    <div class="text-muted small text-uppercase fw-bold mb-1">{{#str}}interactions_7_days, local_smartdashboard{{/str}}</div>
+                    <div class="fs-5 fw-bold text-info">{{mentee_interactions_this_week}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#has_mentee_progression}}
+<!-- Parent Pedagogical Analytics: Grade Progression -->
+<div class="row g-3 mb-4 animate__animated animate__fadeInDown">
+    <div class="col-12 col-lg-7">
+        <div class="card border border-primary border-opacity-25 rounded-4 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 pb-0 pt-3 px-4">
+                <h5 class="fw-bold mb-0 text-primary">
+                    <i class="fa fa-line-chart me-2"></i>{{#str}}mentee_grade_progression, local_smartdashboard{{/str}}
+                </h5>
+                <p class="text-muted small mt-1">{{#str}}mentee_grade_progression_desc, local_smartdashboard{{/str}}</p>
+            </div>
+            <div class="card-body px-4 pt-0">
+                <div style="position: relative; height: 250px; width: 100%;">
+                    <canvas id="mentee-progression-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {{#has_mentee_radar}}
+    <div class="col-12 col-lg-5">
+        <div class="card border border-primary border-opacity-25 rounded-4 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 pb-0 pt-3 px-4">
+                <h5 class="fw-bold mb-0 text-info">
+                    <i class="fa fa-crosshairs me-2"></i>{{#str}}subject_mastery, local_smartdashboard{{/str}}
+                </h5>
+                <p class="text-muted small mt-1">{{#str}}subject_mastery_desc, local_smartdashboard{{/str}}</p>
+            </div>
+            <div class="card-body px-4 pt-0 d-flex justify-content-center">
+                <div style="position: relative; height: 250px; width: 100%; max-width: 300px;">
+                    <canvas id="mentee-radar-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{/has_mentee_radar}}
+</div>
+
+{{#js}}
+require(['core/chartjs'], function(ChartJS) {
+    var isLight = document.querySelector('.smartdashboard-light') !== null;
+    var chartTextColor = isLight ? '#374151' : '#e0e0e0';
+    var chartGridColor = isLight ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.1)';
+    var ctx = document.getElementById('mentee-progression-chart');
+    if (ctx) {
+        new ChartJS(ctx, {
+            type: 'line',
+            data: {
+                labels: {{{mentee_progression_labels}}},
+                datasets: [{
+                    label: 'Average Grade (%)',
+                    data: {{{mentee_progression_grades}}},
+                    fill: true,
+                    backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: 'rgba(54, 162, 235, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(54, 162, 235, 1)',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    tension: 0.3 // Smooth curves
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ' Grade: ' + context.parsed.y + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: chartTextColor },
+                        grid: { color: chartGridColor }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            color: chartTextColor,
+                            callback: function(value) { return value + '%' }
+                        },
+                        grid: { color: chartGridColor }
+                    }
+                }
+            }
+        });
+    }
+    
+    {{#has_mentee_radar}}
+    var radarCtx = document.getElementById('mentee-radar-chart');
+    if (radarCtx) {
+        new ChartJS(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: {{{mentee_radar_labels}}},
+                datasets: [{
+                    label: 'Mastery (%)',
+                    data: {{{mentee_radar_grades}}},
+                    backgroundColor: 'rgba(23, 162, 184, 0.2)', // Info color
+                    borderColor: 'rgba(23, 162, 184, 1)',
+                    pointBackgroundColor: 'rgba(23, 162, 184, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(23, 162, 184, 1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    r: {
+                        angleLines: { color: chartGridColor },
+                        grid: { color: chartGridColor },
+                        pointLabels: {
+                            color: chartTextColor,
+                            font: { size: 11 }
+                        },
+                        ticks: {
+                            display: false,
+                            min: 0,
+                            max: 100
+                        }
+                    }
+                }
+            }
+        });
+    }
+    {{/has_mentee_radar}}
+});
+{{/js}}
+{{/has_mentee_progression}}
+{{/has_target_mentee}}
+{{/isparent}}
+
+{{#hasanystudentcourses}}
+<div class="student-overview-widgets animate__animated animate__fadeIn">
+
+    <div class="row g-3 mb-4">
+        {{! ===== MY COURSES + PROGRESS (Full Width) ===== }}
+        <div class="col-12">
+            <div class="card border border-primary border-opacity-25 rounded-4 student-info-card h-100">
+                <div class="card-header bg-transparent border-0 pb-0 pt-3 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h5 class="fw-bold mb-0 smart-text-adaptive">
+                        <i class="fa fa-book text-primary me-2"></i>{{#str}}student_my_courses, local_smartdashboard{{/str}}
+                    </h5>
+                    <!-- Filter Tabs: Active / Expiring Soon / Expired -->
+                    <ul class="nav nav-pills flex-nowrap p-1 rounded-pill border border-secondary border-opacity-25" id="studentCourseTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active rounded-pill px-2 px-md-3 py-1 fw-bold text-nowrap" id="tab-active-courses-btn" data-bs-toggle="pill" data-toggle="pill" data-bs-target="#tab-active-courses" data-target="#tab-active-courses" type="button" role="tab" aria-controls="tab-active-courses" aria-selected="true">
+                                <i class="fa fa-check-circle me-1"></i>{{#str}}student_active_courses, local_smartdashboard{{/str}} ({{studentcoursescount}})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill px-2 px-md-3 py-1 fw-bold text-nowrap smart-text-adaptive" id="tab-expiring-courses-btn" data-bs-toggle="pill" data-toggle="pill" data-bs-target="#tab-expiring-courses" data-target="#tab-expiring-courses" type="button" role="tab" aria-controls="tab-expiring-courses" aria-selected="false">
+                                <i class="fa fa-clock-o me-1 {{#hasexpiringcourses}}text-warning{{/hasexpiringcourses}}"></i>{{#str}}student_expiring_soon_courses, local_smartdashboard{{/str}} ({{expiringcoursescount}})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill px-2 px-md-3 py-1 fw-bold text-nowrap smart-text-adaptive" id="tab-expired-courses-btn" data-bs-toggle="pill" data-toggle="pill" data-bs-target="#tab-expired-courses" data-target="#tab-expired-courses" type="button" role="tab" aria-controls="tab-expired-courses" aria-selected="false">
+                                <i class="fa fa-history me-1"></i>{{#str}}student_expired_courses, local_smartdashboard{{/str}} ({{studentexpiredcoursescount}})
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body px-3 pt-3">
+                    <div class="tab-content" id="studentCourseTabContent">
+                        <!-- Active Courses Tab Pane -->
+                        <div class="tab-pane fade show active" id="tab-active-courses" role="tabpanel" aria-labelledby="tab-active-courses-btn">
+                            {{#hasstudentcourses}}
+                            <div class="d-flex flex-column gap-3">
+                                {{#studentcourses}}
+                                    {{> local_smartdashboard/partials/student_course_card }}
+                                {{/studentcourses}}
+                            </div>
+                            {{/hasstudentcourses}}
+                            {{^hasstudentcourses}}
+                            <div class="text-center text-muted py-4">
+                                <i class="fa fa-book fa-2x mb-2 text-muted opacity-50"></i>
+                                <p class="mb-0 small">{{#str}}student_no_active_courses, local_smartdashboard{{/str}}</p>
+                            </div>
+                            {{/hasstudentcourses}}
+                        </div>
+
+                        <!-- Expiring Soon Tab Pane -->
+                        <div class="tab-pane fade" id="tab-expiring-courses" role="tabpanel" aria-labelledby="tab-expiring-courses-btn">
+                            {{#hasexpiringcourses}}
+                            <div class="d-flex flex-column gap-3">
+                                {{#expiringcourses}}
+                                    {{> local_smartdashboard/partials/student_course_card }}
+                                {{/expiringcourses}}
+                            </div>
+                            {{/hasexpiringcourses}}
+                            {{^hasexpiringcourses}}
+                            <div class="text-center text-muted py-4">
+                                <i class="fa fa-check-circle fa-2x mb-2 text-success opacity-50"></i>
+                                <p class="mb-0 small">{{#str}}student_no_expiring_courses, local_smartdashboard{{/str}}</p>
+                            </div>
+                            {{/hasexpiringcourses}}
+                        </div>
+
+                        <!-- Expired Courses Tab Pane -->
+                        <div class="tab-pane fade" id="tab-expired-courses" role="tabpanel" aria-labelledby="tab-expired-courses-btn">
+                            {{#hasstudentexpiredcourses}}
+                            <div class="d-flex flex-column gap-3">
+                                {{#studentexpiredcourses}}
+                                    {{> local_smartdashboard/partials/student_course_card }}
+                                {{/studentexpiredcourses}}
+                            </div>
+                            {{/hasstudentexpiredcourses}}
+                            {{^hasstudentexpiredcourses}}
+                            <div class="text-center text-muted py-4">
+                                <i class="fa fa-check-circle fa-2x mb-2 text-success opacity-50"></i>
+                                <p class="mb-0 small">{{#str}}student_no_expired_courses, local_smartdashboard{{/str}}</p>
+                            </div>
+                            {{/hasstudentexpiredcourses}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{/hasanystudentcourses}}
+
+{{^hasanystudentcourses}}
+    {{#showsitecatalog}}
+    <div id="sd-site-catalog-root"
+         class="site-catalog-fallback w-100 py-3"
+         data-total="{{catalogtotal}}"
+         data-page="{{catalogpage}}"
+         data-perpage="{{catalogperpage}}"
+         data-totalpages="{{catalogtotalpages}}">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h4 class="text-dark fw-bold mb-0"><i class="fa fa-compass text-primary me-2"></i>{{#str}}catalog_explore_courses, local_smartdashboard{{/str}}</h4>
+            <div class="d-flex align-items-center gap-2">
+                <span id="sd-catalog-loading" class="spinner-border spinner-border-sm text-primary d-none" role="status" aria-hidden="true"></span>
+                <span id="sd-catalog-summary" class="text-muted small"></span>
+            </div>
+        </div>
+
+        <div class="card p-3 mb-4 border-0 shadow-sm rounded-3 bg-white">
+            <div class="row align-items-end g-2">
+                <div class="col-md-3 mb-2 mb-md-0">
+                    <label for="sd-course-search" class="fw-bold mb-1 d-block text-muted small">{{#str}}catalog_search_label, local_smartdashboard{{/str}}</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted px-2"><i class="fa fa-search"></i></span>
+                        <input type="text" id="sd-course-search" class="form-control border-start-0 ps-0" placeholder="{{#str}}catalog_search_placeholder, local_smartdashboard{{/str}}">
+                    </div>
+                </div>
+                <div class="col-md-3 mb-2 mb-md-0">
+                    <label for="sd-course-category" class="fw-bold mb-1 d-block text-muted small">{{#str}}catalog_category_label, local_smartdashboard{{/str}}</label>
+                    <select id="sd-course-category" class="form-select">
+                        <option value="all">{{#str}}catalog_all_categories, local_smartdashboard{{/str}}</option>
+                        {{#topcategories}}
+                        <option value="{{id}}">{{name}}</option>
+                        {{/topcategories}}
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2 mb-md-0" id="sd-subcategory-container" style="display: none;">
+                    <label for="sd-course-subcategory" class="fw-bold mb-1 d-block text-muted small text-uppercase text-primary" style="font-size: 0.7rem; letter-spacing: 0.5px;">{{#str}}catalog_level2, local_smartdashboard{{/str}}</label>
+                    <select id="sd-course-subcategory" class="form-select border-primary shadow-sm">
+                        <option value="all">{{#str}}catalog_all_subcategories, local_smartdashboard{{/str}}</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2 mb-md-0" id="sd-subsubcategory-container" style="display: none;">
+                    <label for="sd-course-subsubcategory" class="fw-bold mb-1 d-block text-muted small text-uppercase text-info" style="font-size: 0.7rem; letter-spacing: 0.5px;">{{#str}}catalog_level3, local_smartdashboard{{/str}}</label>
+                    <select id="sd-course-subsubcategory" class="form-select border-info shadow-sm">
+                        <option value="all">{{#str}}catalog_all_subcategories, local_smartdashboard{{/str}}</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row align-items-end g-2 mt-2">
+                <div class="col-md-3 mb-2 mb-md-0">
+                    <label for="sd-course-teacher" class="fw-bold mb-1 d-block text-muted small">{{#str}}catalog_teacher_label, local_smartdashboard{{/str}}</label>
+                    <select id="sd-course-teacher" class="form-select">
+                        <option value="all">{{#str}}catalog_all_teachers, local_smartdashboard{{/str}}</option>
+                        {{#siteteachers}}
+                        <option value="{{id}}">{{name}}</option>
+                        {{/siteteachers}}
+                    </select>
+                </div>
+
+                {{#hasprograms}}
+                <div class="col-md-3 mb-2 mb-md-0">
+                    <label for="sd-course-program" class="fw-bold mb-1 d-block text-muted small">{{#str}}catalog_program_label, local_smartdashboard{{/str}}</label>
+                    <select id="sd-course-program" class="form-select">
+                        <option value="all">{{#str}}catalog_all_programs, local_smartdashboard{{/str}}</option>
+                        {{#siteprograms}}
+                        <option value="{{id}}">{{name}}</option>
+                        {{/siteprograms}}
+                    </select>
+                </div>
+                {{/hasprograms}}
+
+                <div class="col-md-auto text-md-end text-start mt-2 mt-md-0 flex-grow-1">
+                    <a href="{{config.wwwroot}}/course/index.php" class="btn btn-outline-primary rounded-pill btn-sm fw-bold px-3 py-2 w-100">{{#str}}catalog_full_catalog, local_smartdashboard{{/str}} <i class="fa fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4" id="sd-catalog-grid">
+        {{#hassitecatalog}}
+            {{> local_smartdashboard/sections/catalog_course_card }}
+        {{/hassitecatalog}}
+        </div>
+
+        <div class="text-center text-muted py-5 w-100 {{^hassitecatalog}}d-block{{/hassitecatalog}}{{#hassitecatalog}}d-none{{/hassitecatalog}}" id="sd-catalog-empty-msg">
+            <i class="fa fa-book fa-3x mb-3 opacity-25"></i>
+            <p class="mb-0 fs-5">{{#str}}student_no_courses, local_smartdashboard{{/str}}</p>
+            <p class="small text-muted">{{#str}}catalog_no_courses_available, local_smartdashboard{{/str}}</p>
+        </div>
+
+        <div class="text-center text-muted py-5 w-100 d-none" id="sd-no-results-msg">
+            <i class="fa fa-search fa-3x mb-3 opacity-25"></i>
+            <p class="mb-0 fs-5">{{#str}}catalog_no_results, local_smartdashboard{{/str}}</p>
+            <button type="button" id="sd-catalog-clear-btn" class="btn btn-link mt-2">{{#str}}catalog_clear_filters, local_smartdashboard{{/str}}</button>
+        </div>
+
+        <nav id="sd-catalog-pagination-wrap" class="mt-4 d-flex justify-content-center {{^catalogshowpagination}}d-none{{/catalogshowpagination}}" aria-label="{{#str}}catalog_pagination_aria, local_smartdashboard{{/str}}">
+            <ul class="pagination justify-content-center flex-wrap mb-0" id="sd-catalog-pagination"></ul>
+        </nav>
+
+        <script type="application/json" id="sd-catalog-categories-data">{{#categories_json}}{{{categories_json}}}{{/categories_json}}{{^categories_json}}[]{{/categories_json}}</script>
+    </div>
+    {{/showsitecatalog}}
+    {{^showsitecatalog}}
+    <div class="site-no-courses-empty w-100 py-5 text-center animate__animated animate__fadeIn">
+        <div class="card border-0 shadow-sm rounded-4 p-5 mx-auto bg-white" style="max-width: 580px;">
+            <div class="mb-3">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary" style="width: 72px; height: 72px;">
+                    <i class="fa fa-graduation-cap fa-2x"></i>
+                </span>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">{{#str}}student_no_courses, local_smartdashboard{{/str}}</h4>
+            <p class="text-muted mb-0">{{#str}}student_no_courses_desc, local_smartdashboard{{/str}}</p>
+        </div>
+    </div>
+    {{/showsitecatalog}}
+{{/hasanystudentcourses}}
+
+{{#showsitecatalog}}
+{{#js}}
+require(['local_smartdashboard/sections/catalog'], function(Catalog) {
+    Catalog.init();
+});
+{{/js}}
+{{/showsitecatalog}}

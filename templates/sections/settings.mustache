@@ -1,0 +1,100 @@
+{{!
+    @template local_smartdashboard/sections/settings
+
+    Dashboard settings and preferences section.
+
+    Example context (json):
+    { "showsettings": true }
+}}
+<div id="section-settings" class="dashboard-section d-none">
+                    {{#showstudentpreferences}}
+                    <!-- Student & User Preferences Section (Above Admin Settings) -->
+                    <div class="card shadow-sm border-0 mb-4 animate__animated animate__fadeIn">
+                        <div class="card-body">
+                            <h4 class="card-title mb-1"><i class="fa fa-sliders text-primary me-2"></i> {{#str}}student_preferences_heading, local_smartdashboard{{/str}}</h4>
+                            <p class="text-muted small mb-4">{{#str}}student_preferences_desc, local_smartdashboard{{/str}}</p>
+
+                            <div class="mb-4">
+                                <h5 class="fw-bold mb-2"><i class="fa fa-calendar-check-o text-info me-2"></i> {{#str}}pref_course_due_limit, local_smartdashboard{{/str}}</h5>
+                                <p class="text-muted small mb-3">{{#str}}pref_course_due_limit_desc, local_smartdashboard{{/str}}</p>
+
+                                <div class="card border-0 bg-light p-3">
+                                    <div class="d-flex align-items-center flex-wrap gap-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <label class="form-label fw-bold mb-0" for="pref-course-due-limit">{{#str}}pref_course_due_count_label, local_smartdashboard{{/str}}</label>
+                                            <input type="number" class="form-control" id="pref-course-due-limit" min="1" max="50" value="{{courseduelimit}}" style="width: 96px;" {{#isduelimitall}}disabled{{/isduelimitall}}>
+                                        </div>
+                                        <div class="form-check mb-0 ms-md-2">
+                                            <input class="form-check-input" type="checkbox" id="pref-course-due-all" value="1" {{#isduelimitall}}checked{{/isduelimitall}}>
+                                            <label class="form-check-label fw-bold" for="pref-course-due-all">
+                                                {{#str}}pref_course_due_all, local_smartdashboard{{/str}}
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center mb-4">
+                                <button id="btn-save-student-preferences" type="button" class="btn btn-primary px-4">
+                                    <i class="fa fa-save me-1"></i> {{#str}}save_preferences, local_smartdashboard{{/str}}
+                                </button>
+                                <span id="student-prefs-save-status" class="ms-3 small text-muted"></span>
+                            </div>
+
+                            <hr class="my-3">
+
+                            <div>
+                                <h5 class="fw-bold mb-2"><i class="fa fa-adjust text-primary me-2"></i> {{#str}}theme_mode_label, local_smartdashboard{{/str}}</h5>
+                                <p class="text-muted small mb-3">{{#str}}theme_mode_desc, local_smartdashboard{{/str}}</p>
+                                <div class="card border-0 bg-light p-3">
+                                    <div class="d-flex flex-wrap gap-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="sd_theme_mode" id="sd-theme-mode-auto" value="auto" {{#theme_mode_auto}}checked{{/theme_mode_auto}}>
+                                            <label class="form-check-label fw-bold" for="sd-theme-mode-auto">{{#str}}theme_mode_auto, local_smartdashboard{{/str}}</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="sd_theme_mode" id="sd-theme-mode-light" value="light" {{#theme_mode_light}}checked{{/theme_mode_light}}>
+                                            <label class="form-check-label fw-bold" for="sd-theme-mode-light">{{#str}}theme_mode_light, local_smartdashboard{{/str}}</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="sd_theme_mode" id="sd-theme-mode-dark" value="dark" {{#theme_mode_dark}}checked{{/theme_mode_dark}}>
+                                            <label class="form-check-label fw-bold" for="sd-theme-mode-dark">{{#str}}theme_mode_dark, local_smartdashboard{{/str}}</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {{/showstudentpreferences}}
+
+                    {{#showadminsettings}}
+                    <div class="card shadow-sm border-0 mb-4 animate__animated animate__fadeIn">
+                        <div class="card-body">
+                            <h4 class="card-title mb-4"><i class="fa fa-cog text-secondary me-2"></i> {{#str}}section_settings, local_smartdashboard{{/str}}</h4>
+
+                            <!-- Header Metrics Visibility -->
+                            <div class="mb-4">
+                                <h5 class="fw-bold mb-3"><i class="fa fa-line-chart text-info me-2"></i> {{#str}}headermetrics_heading, local_smartdashboard{{/str}}</h5>
+                                <div class="card border-0 bg-light p-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="setting-show-header-metrics" value="1" checked>
+                                        <label class="form-check-label fw-bold" for="setting-show-header-metrics">
+                                            {{#str}}showheadermetrics, local_smartdashboard{{/str}}
+                                        </label>
+                                        <p class="text-muted small mb-0 ms-4">
+                                            {{#str}}showheadermetrics_desc, local_smartdashboard{{/str}}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center">
+                                <button id="btn-save-settings" class="btn btn-primary px-4">
+                                    <i class="fa fa-save me-1"></i> {{#str}}save_settings, local_smartdashboard{{/str}}
+                                </button>
+                                <span id="settings-save-status" class="ms-3 small text-muted"></span>
+                            </div>
+                        </div>
+                    </div>
+                    {{/showadminsettings}}
+                </div>

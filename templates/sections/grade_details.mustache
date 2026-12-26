@@ -1,0 +1,42 @@
+{{!
+    @template local_smartdashboard/sections/grade_details
+    Grade Details section for students.
+
+    Example context (json):
+    { "userid": 2 }
+}}
+<div id="section-grade-details" class="dashboard-section d-none" data-userid="{{userid}}">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0 smart-text-adaptive">{{#str}} grade, local_smartdashboard {{/str}} Details</h4>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 w-100 p-4">
+        <div class="inline-grades-wrapper" id="inline-grades-container">
+            <div class="text-center p-5 text-muted">
+                <i class="fa fa-spinner fa-spin fa-2x mb-2"></i>
+                <div>{{#str}}loading, local_smartdashboard{{/str}}</div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5 pt-4" style="border-top: 1px solid var(--bs-border-color, #dee2e6);">
+            <form method="post" action="{{exporturl}}" style="display: inline-block;">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="userid" value="{{userid}}">
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="submit" name="action" value="export_html" class="btn btn-primary btn-lg">
+                        <i class="fa fa-download me-2"></i>{{#str}} exporthtml, local_smartdashboard {{/str}}
+                    </button>
+                    <button type="submit" name="action" value="export_csv" class="btn btn-outline-primary btn-lg">
+                        <i class="fa fa-table me-2"></i>{{#str}} exportcsv, local_smartdashboard {{/str}}
+                    </button>
+                </div>
+                <div style="margin-top: 8px; text-align: center;">
+                    <input type="checkbox" id="includedesc" name="includedesc" value="1">
+                    <label for="includedesc" class="form-check-label ms-1" style="cursor: pointer; margin-bottom: 0;">
+                        {{#str}} includedescription, local_smartdashboard {{/str}}
+                    </label>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

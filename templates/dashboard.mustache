@@ -1,0 +1,233 @@
+{{!
+    @template local_smartdashboard/dashboard
+    
+    Dashboard template for the Smart Dashboard plugin.
+
+    Example context (json):
+    {
+        "dashboardtitle": "Smart Dashboard",
+        "showsidebar": true,
+        "isstudent": false,
+        "isprivileged": true,
+        "hasstats": true,
+        "totalenrollments": 150,
+        "uniquestudents": 120,
+        "hassubcategories": false,
+        "courses": []
+    }
+}}
+<div class="container-fluid dashboard-container {{initial_theme_class}} p-0" data-bs-theme="{{initial_bs_theme}}" data-theme-mode="{{theme_mode}}">
+    
+    {{> local_smartdashboard/sections/announcements }}
+
+    <!-- Custom Page Header (Replaces default Moodle header when Compact Page Header is enabled) -->
+    <div class="px-2 px-md-4 pt-2 pt-md-4 pb-2">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                {{#hasmultipleroles}}
+                <div class="btn-group shadow-sm" role="group" aria-label="Role Switcher">
+                    {{#roleswitcher}}
+                    <a href="{{url}}" class="btn btn-sm btn-outline-primary {{#isactive}}active fw-bold{{/isactive}}">
+                        {{name}}
+                    </a>
+                    {{/roleswitcher}}
+                </div>
+                {{/hasmultipleroles}}
+            </div>
+            <div class="btn-group btn-group-sm sd-theme-switcher shadow-sm ms-auto" id="sd-theme-switcher" role="group" aria-label="{{#str}}theme_mode_switcher_aria, local_smartdashboard{{/str}}">
+                <button type="button" class="btn btn-outline-secondary {{#theme_mode_auto}}active fw-bold{{/theme_mode_auto}}" data-sd-theme-set="auto" aria-pressed="{{#theme_mode_auto}}true{{/theme_mode_auto}}{{^theme_mode_auto}}false{{/theme_mode_auto}}">
+                    <i class="fa fa-adjust me-1" aria-hidden="true"></i><span>{{#str}}theme_mode_auto, local_smartdashboard{{/str}}</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary {{#theme_mode_light}}active fw-bold{{/theme_mode_light}}" data-sd-theme-set="light" aria-pressed="{{#theme_mode_light}}true{{/theme_mode_light}}{{^theme_mode_light}}false{{/theme_mode_light}}">
+                    <i class="fa fa-sun-o me-1" aria-hidden="true"></i><span>{{#str}}theme_mode_light, local_smartdashboard{{/str}}</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary {{#theme_mode_dark}}active fw-bold{{/theme_mode_dark}}" data-sd-theme-set="dark" aria-pressed="{{#theme_mode_dark}}true{{/theme_mode_dark}}{{^theme_mode_dark}}false{{/theme_mode_dark}}">
+                    <i class="fa fa-moon-o me-1" aria-hidden="true"></i><span>{{#str}}theme_mode_dark, local_smartdashboard{{/str}}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="row align-items-center">
+            <!-- Left: Profile Info -->
+            <div class="col-12 col-md-4 col-lg-3 mb-3 mb-md-0 d-flex align-items-center">
+                <img src="{{studentprofileurl}}" alt="Profile Picture" class="rounded-circle me-3 border border-2 border-secondary" style="width: 56px; height: 56px; object-fit: cover;">
+                <div>
+                    <h4 class="fw-bold mb-0 smart-text-adaptive">{{#str}}greeting_hi, local_smartdashboard, {{studentfirstname}}{{/str}} 👋</h4>
+                    <div class="text-secondary small">{{#str}}today_date, local_smartdashboard, {{studentcurrentdate}}{{/str}}</div>
+                </div>
+            </div>
+
+            <!-- Middle: Student Badges -->
+            <div class="col-12 {{#showheadermetrics}}col-md-3 col-lg-4{{/showheadermetrics}}{{^showheadermetrics}}col-md-8 col-lg-9{{/showheadermetrics}} mb-3 mb-md-0 d-flex flex-column justify-content-center">
+                {{#hasstudentbadges}}
+                <div class="d-flex gap-2 align-items-center flex-wrap">
+                    {{#studentbadges}}
+                    <img src="{{imageurl}}" alt="{{name}}" title="{{name}}" data-bs-toggle="tooltip" style="width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); transition: transform 0.2s;" class="student-header-badge">
+                    {{/studentbadges}}
+                </div>
+                {{/hasstudentbadges}}
+            </div>
+            
+            {{#showheadermetrics}}
+            <!-- Right: Metric Cards -->
+            <div class="col-12 col-md-5 col-lg-5" id="header-metric-cards">
+                <div class="row g-2 justify-content-md-end">
+                    
+                    <!-- Grade Avg -->
+                    <div class="col-4 col-md-auto">
+                    <div class="card rounded-4 student-info-card h-100">
+                        <div class="card-body p-2 px-3 text-center text-md-start">
+                            <div class="text-secondary small">{{#str}}grade_avg, local_smartdashboard{{/str}}</div>
+                            <div class="fs-5 fw-bold smart-text-adaptive">
+                                {{#hasoverall}}<span class="{{studentoverallclass}}">{{studentoverall}}%</span>{{/hasoverall}}
+                                {{^hasoverall}}<span class="text-secondary opacity-75" title="{{#str}}student_no_grade_yet, local_smartdashboard{{/str}}" data-bs-toggle="tooltip">-</span>{{/hasoverall}}
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <!-- Courses -->
+                    <div class="col-4 col-md-auto">
+                    <div class="card rounded-4 student-info-card h-100">
+                        <div class="card-body p-2 px-3 text-center text-md-start">
+                            <div class="text-secondary small">{{#str}}courses_label, local_smartdashboard{{/str}}</div>
+                            <div class="fs-5 fw-bold smart-text-adaptive">{{studentkpicourses}} <span class="fs-6 fw-normal">{{#str}}active_label, local_smartdashboard{{/str}}</span></div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <!-- Streak -->
+                    <div class="col-4 col-md-auto">
+                    <div class="card rounded-4 student-info-card h-100">
+                        <div class="card-body p-2 px-3 text-center text-md-start">
+                            <div class="text-secondary small">{{#str}}streak_label, local_smartdashboard{{/str}}</div>
+                            <div class="fs-5 fw-bold smart-text-adaptive">{{studentstreak}} {{#str}}days_label, local_smartdashboard{{/str}} 🔥</div>
+                        </div>
+                    </div>
+                    </div>
+
+                </div>
+            </div>
+            {{/showheadermetrics}}
+        </div>
+    </div>
+
+    <div class="row g-0">
+        <!-- Sidebar -->
+{{> local_smartdashboard/sections/sidebar }}
+
+        <!-- Main Content -->
+        <div id="main-content-col" class="col-12 {{#showsidebar}}col-md-9{{/showsidebar}} p-2 p-md-4 min-vh-100" style="transition: all 0.3s ease;">
+            <!-- Header -->
+            <div class="row align-items-center">
+                <div class="col-12">
+                    {{#isstudent}}
+
+
+                     <!-- Configurable Icons Grid -->
+                     {{#hasstudenticons}}
+                     <div class="row g-2 g-md-3 mb-5">
+                         {{#studenticons}}
+                         <div class="col-6 col-md-4 col-lg-2">
+                             <a href="{{url}}" class="card text-decoration-none border-0 shadow-sm student-icon-card animate__animated animate__fadeInUp">
+                                 <div class="card-body text-center p-2 d-flex flex-column justify-content-center">
+                                     <div class="icon-wrapper student-icon-wrapper mb-1 text-primary bg-light rounded-circle mx-auto d-flex align-items-center justify-content-center">
+                                         <i class="fa {{iconclass}}"></i>
+                                     </div>
+                                     <h6 class="fw-bold text-dark mb-0 small text-truncate">{{name}}</h6>
+                                 </div>
+                             </a>
+                         </div>
+                         {{/studenticons}}
+                     </div>
+                     {{/hasstudenticons}}
+                    {{/isstudent}}
+                </div>
+            </div>
+
+            <!-- Content Sections -->
+            <div id="content-container">
+                
+                {{> local_smartdashboard/sections/grade_details }}
+                {{> local_smartdashboard/sections/overview }}
+                {{#showstudentwidgets}}
+                {{> local_smartdashboard/sections/student_deadlines }}
+                {{> local_smartdashboard/sections/student_grades }}
+                {{> local_smartdashboard/sections/student_activity }}
+                {{/showstudentwidgets}}
+                {{> local_smartdashboard/sections/progress }}
+                {{> local_smartdashboard/sections/grading }}
+                {{> local_smartdashboard/sections/analytics }}
+                {{> local_smartdashboard/sections/settings }}
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+{{#js}}
+require(['local_smartdashboard/main', 'jquery', 'core/ajax', 'core/notification'], function(Main, $, ajax, notification) {
+    Main.init();
+
+    {{#hasannouncements}}
+    $(document).ready(function() {
+        try {
+            // First check if jQuery modal is available
+            if (typeof $.fn.modal !== 'undefined') {
+                $('#announcementsModal').modal('show');
+            } else if (typeof bootstrap !== 'undefined') {
+                // Fallback for BS5 vanilla JS if jQuery modal is missing
+                var announcementModal = new bootstrap.Modal(document.getElementById('announcementsModal'));
+                announcementModal.show();
+            } else {
+                // Try Moodle's AMD loader as last resort
+                require(['theme_boost/bootstrap/modal'], function() {
+                    $('#announcementsModal').modal('show');
+                });
+            }
+        } catch(e) {
+            console.error("Smart{{#str}}dashboard, local_smartdashboard{{/str}} Error showing modal: " + e);
+        }
+    });
+
+    // Handle "Don't show again" clicks
+    $('.btn-dismiss-announcement').on('click', function() {
+        var btn = $(this);
+        var announcementId = btn.data('id');
+        var card = $('.announcement-item[data-announcement-id="' + announcementId + '"]');
+
+        // Disable button to prevent double-clicks.
+        btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-1"></i> {{#str}}saving, local_smartdashboard{{/str}}');
+
+        // Call our custom web service.
+        var request = {
+            methodname: 'local_smartdashboard_dismiss_announcement',
+            args: {
+                announcementid: announcementId
+            }
+        };
+
+        ajax.call([request])[0].done(function() {
+            // Success: remove the item from modal
+            card.slideUp(300, function() {
+                $(this).remove();
+                if ($('.announcement-item').length === 0) {
+                    if (typeof $.fn.modal !== 'undefined') {
+                        $('#announcementsModal').modal('hide');
+                    } else {
+                        var modal = bootstrap.Modal.getInstance(document.getElementById('announcementsModal'));
+                        if (modal) {
+                            modal.hide();
+                        }
+                    }
+                }
+            });
+        }).fail(function(ex) {
+            btn.prop('disabled', false).html('<i class="fa fa-eye-slash me-1"></i> {{#str}}dont_show_again, local_smartdashboard{{/str}}');
+            notification.exception(ex);
+        });
+    });
+    {{/hasannouncements}}
+});
+{{/js}}
+
